@@ -18,11 +18,26 @@ struct MemoryStats {
 
 static const char* memory_tag_strings[MEMORY_TAG_MAX_TAGS] = {
 
-    "unknown          ", "array            ", "darray           ", "dict             ",
-    "ring_queue       ", "bst              ", "string           ", "application      ",
-    "job              ", "model            ", "texture          ", "material_instance", "renderer         ",
-    "game             ", "transform        ", "entity           ", "component        ",
-    "scene            ",
+  "unknown          ",
+  "data structure   ",
+  "array            ",
+  "darray           ",
+  "linked list      ",
+  "dict             ",
+  "ring_queue       ",
+  "bst              ",
+  "string           ",
+  "application      ",
+  "job              ",
+  "model            ",
+  "texture          ",
+  "material_instance",
+  "renderer         ",
+  "game             ",
+  "transform        ",
+  "entity           ",
+  "component        ",
+  "scene            ",
 };
 
 static struct MemoryStats s_stats;

@@ -2,10 +2,15 @@
  * @file hmap.h
  */
 
-typedef struct KeyValPair {
+#pragma once
 
-} KayValPair;
+#include "define.h"
 
-typedef struct Hmap {
-  
-} Hmap;
+#include "data/llist.h"
+
+#define HMAP_DEFAULT_SIZE
+
+typedef struct HMap {
+  u64 stride;
+  u64 size;
+} HMap;

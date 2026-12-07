@@ -85,7 +85,7 @@ MGAPI u64 darray_get_str_index(String* darray, StringView str);
 
 #define darray_push(darray, val)          \
   {                                       \
-    __auto_type temp = val;               \
+    __typeof__(val) temp = val;		  \
     darray = _darray_push(darray, &temp); \
   }
 
@@ -93,8 +93,8 @@ MGAPI u64 darray_get_str_index(String* darray, StringView str);
 
 #define darray_insert(darray, index, val)        \
   {                                              \
-    __auto_type temp = val;                      \
-    darray = _darray_insert(darray, index, val); \
+    __typeof__(val) temp = val;			 \
+    darray = _darray_insert(darray, index, temp); \
   }
 
 #define darray_pop_at(darray, index, dest) _darray_pop_at(darray, index, dest)

@@ -109,17 +109,26 @@ b8 scene_data_clean(SceneData* data) {
   data->scene_loaded = FALSE;
 
   if (data->entities) darray_destroy(data->entities);
+  data->entities = NULL_PTR;
   if (data->drawable_handles) darray_destroy(data->drawable_handles);
+  data->drawable_handles = NULL_PTR;
   
   data->active_camera_entity = NULL_HANDLE_32;
 
   if (data->codes) darray_destroy(data->codes);
+  data->codes = NULL_PTR;
   if (data->meshes) darray_destroy(data->meshes);
+  data->meshes = NULL_PTR;
   if (data->materials) darray_destroy(data->materials);
+  data->materials = NULL_PTR;
   if (data->textures) darray_destroy(data->textures);
+  data->textures = NULL_PTR;
   if (data->cameras) darray_destroy(data->cameras);
+  data->cameras = NULL_PTR;
   if (data->box_colliders_3d) darray_destroy(data->box_colliders_3d);
+  data->box_colliders_3d = NULL_PTR;
   if (data->ball_colliders_3d) darray_destroy(data->ball_colliders_3d);
+  data->ball_colliders_3d = NULL_PTR;
 
   if (data->mesh_assets) {
     for (u32 i = 0; i < darray_get_length(data->mesh_assets); i++) {
@@ -129,6 +138,7 @@ b8 scene_data_clean(SceneData* data) {
     }
     darray_destroy(data->mesh_assets);
   }
+  data->mesh_assets = NULL_PTR;
 
   if (data->texture_assets) {
     for (u32 i = 0; i < darray_get_length(data->texture_assets); i++) {
@@ -138,6 +148,7 @@ b8 scene_data_clean(SceneData* data) {
     }
     darray_destroy(data->texture_assets);
   }
+  data->texture_assets = NULL_PTR;
 
   return TRUE;
 }

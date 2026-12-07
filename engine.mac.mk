@@ -15,7 +15,7 @@ endif
 
 DEPFLAGS=-MMD -MP
 COMPILE_FLAGS=-g -fPIC $(DEPFLAGS)
-CFLAGS_EXTRA=-Wall -Wextra -Werror -Wno-unused-value
+CFLAGS_EXTRA=-Wall -Wextra -Werror
 INCLUDE_FLAGS=-Iengine/src $(VK_IFLAGS)
 LINKER_FLAGS=-dynamiclib -lm $(VK_LFLAGS) $(DEPFLAGS) -framework Cocoa -framework Metal -framework QuartzCore -install_name @rpath/libengine.dylib
 DEFINES=-D_DEBUG -DMEXPORT

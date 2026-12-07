@@ -13,22 +13,26 @@
 
 #if MPLATOFRM_UNIX || MPLATFORM_APPLE
 #include <unistd.h>
+#include <limits.h>
 #elif MPLATFORM_WINDOWS
 #include <direct.h>
 #define getcwd(a, b) _getcwd(a, b)
+#define PATH_MAX MAX_PATH
 #else
 #error "Unsupported platform"
 #endif
 
 b8 scene_compile(SceneData* scene_data, StringView name) {
   
-  String text_path = alloc_string(FILENAME_MAX);
-  i32 text_path_length = snprintf(path, string_get_length(path), "%s/scene/%s.scene",
-				  getcwd(NULL, 0), name);
+  String text_path = alloc_string(PATH_MAX);
+  i32 text_path_length =
+    snprintf(text_path, PATH_MAX, "%s/scene/%s.scene",
+	     getcwd(NULL, 0), name);
   
-  String bin_text_path = alloc_string(FILENAME_MAX);
-  i32 bin_path_length = snprintf(path, string_get_length(path), "%s/scene/%s.scenebin",
-				 getcwd(NULL, 0), name);
+  String bin_path = alloc_string(PATH_MAX);
+  i32 bin_path_length =
+    snprintf(bin_path, PATH_MAX, "%s/scene/%s.scenebin",
+	     getcwd(NULL, 0), name);
 
 
 
@@ -47,7 +51,7 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
     return FALSE;
   }
 
-  if (!scene_compiler_write_file(path, data, size)) {
+  if (!scene_compiler_write_file(bin_path, data, size)) {
     MERROR_CORE("Failed to write %s.scenebin.", bin_path);
     return FALSE;
   }
@@ -59,10 +63,13 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
     return FALSE;
   }
 
+  /*
+
   if (!scene_data_clean(scene_data)) {
     MERROR_CORE("Failed to unload scene.");
     return FALSE;
   }
+  */
 
   return TRUE;
 }

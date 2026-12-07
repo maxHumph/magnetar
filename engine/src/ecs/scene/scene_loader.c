@@ -15,7 +15,7 @@
 #include <errno.h>
 #include <string.h>
 
-#if MPLATOFRM_UNIX || MPLATFORM_APPLE
+#if MPLATFORM_LINUX || MPLATFORM_APPLE
 #include <unistd.h>
 #elif MPLATFORM_WINDOWS
 #include <direct.h>

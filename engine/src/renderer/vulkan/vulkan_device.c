@@ -11,6 +11,8 @@
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.h>
 
+#include <stdlib.h>
+
 b8 vulkan_select_physical_device(VulkanContext* context) {
   u32 physical_device_count = 0;
   VkResult enumerate_physical_devices_result =
@@ -108,6 +110,7 @@ b8 vulkan_get_surface(VulkanContext* context, PlatformState* platform_state) {
 
 b8 vulkan_set_surface_extent(VulkanContext* context, i16 width, i16 height) {
   VkSurfaceCapabilitiesKHR surface_capabilities;
+
   VkResult get_physical_device_surface_capabilities_result =
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(context->physical_device,
                                               context->surface, &surface_capabilities);

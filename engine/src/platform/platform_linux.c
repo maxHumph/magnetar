@@ -41,10 +41,17 @@ b8 platform_startup(PlatformState* platform_state, const char* application_name,
 
   state->connection = XGetXCBConnection(state->display);
 
+  if (!state->connection) {
+    MFATAL_CORE("Failed to get XCB connection");
+    return FALSE;
+  }
+
   if (xcb_connection_has_error(state->connection)) {
     MFATAL_CORE("Failed to connect to X server via XCB.");
     return FALSE;
   }
+
+  XSetEventQueueOwner(state->display, XCBOwnsEventQueue);
 
   const struct xcb_setup_t* setup = xcb_get_setup(state->connection);
 
@@ -75,9 +82,18 @@ b8 platform_startup(PlatformState* platform_state, const char* application_name,
   xcb_void_cookie_t cookie =
     xcb_create_window(state->connection, XCB_COPY_FROM_PARENT, state->window, state->screen->root,
                       x_pos, y_pos, width, height, 0, XCB_WINDOW_CLASS_INPUT_OUTPUT,
-                      state->screen->root_visual, event_mask, value_list
+                      state->screen->root_visual, event_mask, value_list);
 
-                      );
+  // check for errors
+
+  xcb_generic_error_t* error =
+    xcb_request_check(state->connection, cookie);
+
+  if (error) {
+    MERROR_CORE("Failed to create xcb window: error code: %u", error->error_code);
+    free(error);
+    return FALSE;
+  }
 
   // set window title
   xcb_change_property(state->connection, XCB_PROP_MODE_REPLACE, state->window, XCB_ATOM_WM_NAME,

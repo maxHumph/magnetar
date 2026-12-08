@@ -78,9 +78,8 @@ b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
 
   // @TODO_MAYBE: Find a way to make this funciton less verbose.
   
-  scene_bin_header_t header = {
-    .signature = SCENE_BIN_SIG,
-  };
+  scene_bin_header_t header = {};
+  mcopy_memory(&header.signature, SCENE_BIN_SIG, SCENE_BIN_SIG_SIZE);
 
   String mesh_paths = NULL_PTR;
   String texture_paths = NULL_PTR;

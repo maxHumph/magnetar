@@ -59,10 +59,14 @@ MGAPI b8 scene_load(StringView name) {
     return FALSE;
   }
 
+  MTRACE_CORE("Loaded Scene ECS Data.");
+
   if (!scene_load_assets(data)) {
     MERROR_CORE("Failed to load assets");
     return FALSE;
   }
+
+  MTRACE_CORE("Loaded Scene Asset data.");
 
   data->scene_loaded = TRUE;
 
@@ -70,6 +74,8 @@ MGAPI b8 scene_load(StringView name) {
     MERROR_CORE("Failed to get drawable handles.");
     return FALSE;
   }
+
+  MTRACE_CORE("Got Scene Drawable Handles");
 
   /*
 
@@ -175,12 +181,29 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   mcopy_memory(&header, file_data + offset, sizeof(scene_bin_header_t));
   offset += sizeof(scene_bin_header_t);
 
+  char* sig = mallocate(SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
+  mcopy_memory(sig, header.signature, SCENE_BIN_SIG_SIZE + 1);
+  sig[SCENE_BIN_SIG_SIZE] = '\0';
+  if (strcmp(sig, SCENE_BIN_SIG) != 0) {
+    mfree(sig, SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
+    mfree(file_data, data_size, MEMORY_TAG_SCENE);
+    MERROR_CORE(".scenebin file has incorrect signature.");
+    return FALSE;
+  }
+
+  mfree(sig, 5, MEMORY_TAG_STRING);
+
   // @TODO: Check for file signature.
 
   scene_data->entities =
     darray_create_reserved(Entity, header.obj_counts[SCENE_OBJ_INDEX_ENTITY]);
+
+  scene_data->codes =
+    darray_create_reserved(CCode, header.obj_counts[SCENE_OBJ_INDEX_CODE]);
   
-  scene_data->meshes = darray_create_reserved(CMesh, header.obj_counts[SCENE_OBJ_INDEX_MESH]);
+  scene_data->meshes =
+    darray_create_reserved(CMesh, header.obj_counts[SCENE_OBJ_INDEX_MESH]);
+  
   scene_data->materials =
     darray_create_reserved(CMaterial, header.obj_counts[SCENE_OBJ_INDEX_MATERIAL]);
   scene_data->textures =
@@ -238,11 +261,11 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   mcopy_memory(scene_data->texture_assets, file_data + offset, copy_size);
   offset += copy_size;
 
-  MTRACE("%s", file_data + offset);
+  //MTRACE_CORE("%s", file_data + offset);
 
   mfree(file_data, data_size * sizeof(char), MEMORY_TAG_SCENE);
   
-  return FALSE;
+  return TRUE;
 }
 
 b8 scene_load_assets(SceneData* data) {

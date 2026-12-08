@@ -10,7 +10,9 @@
 
 #include <stdint.h>
 
-#define SCENE_BIN_SIG {'m', 'g', 's', 'b'}
+#define SCENE_BIN_SIG_SIZE 4
+
+static const char* SCENE_BIN_SIG = "mgsb";
 
 typedef enum SceneObjIndex {
   SCENE_OBJ_INDEX_ENTITY,
@@ -31,7 +33,7 @@ typedef enum SceneObjIndex {
 
 typedef struct scene_bin_header_t {
 
-  char signature[4];
+  char signature[SCENE_BIN_SIG_SIZE];
   int32_t obj_counts[MAX_SCENE_OBJ_INDEX];
     
 } scene_bin_header_t;

@@ -106,16 +106,30 @@ b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
   return TRUE;
 }
 
-b8 scene_compiler_generate_header(SceneData* scene_data, scene_bin_header_t* header) {
+b8 scene_compiler_generate_header(SceneData* scene_data,
+				  scene_bin_header_t* header) {
 
-  header->obj_counts[SCENE_OBJ_INDEX_ENTITY] = darray_get_length(scene_data->entities);
-  header->obj_counts[SCENE_OBJ_INDEX_CODE] = darray_get_length(scene_data->codes);
-  header->obj_counts[SCENE_OBJ_INDEX_MESH] = darray_get_length(scene_data->meshes);
-  header->obj_counts[SCENE_OBJ_INDEX_MATERIAL] = darray_get_length(scene_data->materials);
-  header->obj_counts[SCENE_OBJ_INDEX_TEXTURE] = darray_get_length(scene_data->textures);
-  header->obj_counts[SCENE_OBJ_INDEX_CAMERA] = darray_get_length(scene_data->cameras);
+  header->obj_counts[SCENE_OBJ_INDEX_ENTITY] =
+    darray_get_length(scene_data->entities);
+  
+  header->obj_counts[SCENE_OBJ_INDEX_CODE] =
+    darray_get_length(scene_data->codes);
+  
+  header->obj_counts[SCENE_OBJ_INDEX_MESH] =
+    darray_get_length(scene_data->meshes);
+  
+  header->obj_counts[SCENE_OBJ_INDEX_MATERIAL] =
+    darray_get_length(scene_data->materials);
+  
+  header->obj_counts[SCENE_OBJ_INDEX_TEXTURE] =
+    darray_get_length(scene_data->textures);
+  
+  header->obj_counts[SCENE_OBJ_INDEX_CAMERA] =
+    darray_get_length(scene_data->cameras);
+  
   header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D] =
     darray_get_length(scene_data->box_colliders_3d);
+  
   header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D] =
     darray_get_length(scene_data->ball_colliders_3d);
 
@@ -146,8 +160,12 @@ b8 scene_compiler_calculate_size(SceneData* scene_data, u32* size, scene_bin_hea
     (header->obj_counts[SCENE_OBJ_INDEX_MATERIAL] * sizeof(CMaterial)) +
     (header->obj_counts[SCENE_OBJ_INDEX_TEXTURE] * sizeof(CCTexture)) +
     (header->obj_counts[SCENE_OBJ_INDEX_CAMERA] * sizeof(CCamera)) +
-    (header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D] * sizeof(CBoxCollider3D)) +
-    (header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D] * sizeof(CBallCollider3D)) +
+    (header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D] *
+     sizeof(CBoxCollider3D)) +
+    (header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D] *
+     sizeof(CBallCollider3D)) +
+    (header->obj_counts[SCENE_OBJ_INDEX_MESH_ASSET] * sizeof(AMesh)) +
+    (header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] * sizeof(ATexture)) +
     mesh_paths_length + texture_paths_length;
   
   return TRUE;

@@ -43,6 +43,7 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
   }
 
 
+
   u32 size;
   char* data = NULL_PTR;
 

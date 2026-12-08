@@ -82,3 +82,6 @@ static b8 scene_get_drawable_handles(SceneData* data);
  * @return TRUE if the data was read into the buffer, otherwise FALSE.
  */
 static b8 scene_loader_get_file_data(StringView path, char** data, u64* size);
+
+static b8 scene_loader_helper_copy_sec(void* dest, void* src, u64* offset,
+				       u64 copy_size, u64 data_size);

@@ -26,18 +26,6 @@
 
 MGAPI b8 scene_load(StringView name) {
 
-  /*
-
-  // @TODO: Remove text loading from this function when scene_compiler.h has been implemented.
-  SceneData* data = get_scene_data_ptr();
-  SceneIdentifiers* ids = create_scene_identifiers();
-  if (!scene_open_from_text(data, ids,
-			    "../engine/src/ecs/scene/sample.scene")) {
-    MERROR_CORE("Failed to open scene text file: %s", name);
-    return FALSE;
-  }
-
-  */
 
   String path = alloc_string(FILENAME_MAX);
   i32 path_length = snprintf(path, string_get_length(path), "%s/scene/%s.scenebin",
@@ -48,7 +36,9 @@ MGAPI b8 scene_load(StringView name) {
   }
 
   if (path_length > FILENAME_MAX) {
-    MERROR_CORE("Scene path exceeds FILENAME_MAX (%d): %d", FILENAME_MAX, path_length);
+    MERROR_CORE("Scene path exceeds FILENAME_MAX (%d): %d",
+		FILENAME_MAX, path_length);
+    
     return FALSE;
   }
 
@@ -174,6 +164,12 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
     return FALSE;
   }
 
+  if (data_size < sizeof(scene_bin_header_t)) {
+    MERROR_CORE("File is not large enough to contain a scene_bin_header_t.");
+    mfree(file_data, data_size, MEMORY_TAG_SCENE);
+    return FALSE;
+  }
+
   u64 copy_size = 0;
   u64 offset = 0;
 
@@ -205,61 +201,104 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
     darray_create_reserved(CMesh, header.obj_counts[SCENE_OBJ_INDEX_MESH]);
   
   scene_data->materials =
-    darray_create_reserved(CMaterial, header.obj_counts[SCENE_OBJ_INDEX_MATERIAL]);
+    darray_create_reserved(CMaterial,
+			   header.obj_counts[SCENE_OBJ_INDEX_MATERIAL]);
   scene_data->textures =
     darray_create_reserved(CCTexture, header.obj_counts[SCENE_OBJ_INDEX_TEXTURE]);
+  
   scene_data->cameras =
     darray_create_reserved(CCamera, header.obj_counts[SCENE_OBJ_INDEX_CAMERA]);
+  
   scene_data->box_colliders_3d =
-    darray_create_reserved(CBoxCollider3D, header.obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D]);
+    darray_create_reserved(CBoxCollider3D,
+			   header.obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D]);
+  
   scene_data->ball_colliders_3d =
-    darray_create_reserved(CBallCollider3D, header.obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D]);
+    darray_create_reserved(CBallCollider3D,
+			   header.obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D]);
   
   scene_data->mesh_assets =
     darray_create_reserved(AMesh, header.obj_counts[SCENE_OBJ_INDEX_MESH_ASSET]);
+  
   scene_data->texture_assets =
-    darray_create_reserved(ATexture, header.obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET]);
+    darray_create_reserved(ATexture,
+			   header.obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET]);
 
   // @TODO: This memory moght be aligned wrong.
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_ENTITY] * sizeof(Entity);
-  mcopy_memory(scene_data->entities, file_data + offset, copy_size);
-  offset += copy_size;
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_CODE] * sizeof(CCode);
-  mcopy_memory(scene_data->codes, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->entities, file_data, &offset,
+				    header.obj_counts[SCENE_OBJ_INDEX_ENTITY] +
+				    sizeof(Entity), data_size)) {
+    MERROR_CORE("Failed to load entities");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_MESH] * sizeof(CMesh);
-  mcopy_memory(scene_data->meshes, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->codes, file_data, &offset,
+				    header.obj_counts[SCENE_OBJ_INDEX_CODE] +
+				    sizeof(CCode), data_size)) {
+    MERROR_CORE("Failed to load code components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_MATERIAL] * sizeof(CMaterial);
-  mcopy_memory(scene_data->materials, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->meshes, file_data, &offset,
+				    header.obj_counts[SCENE_OBJ_INDEX_MESH] +
+				    sizeof(CMesh), data_size)) {
+    MERROR_CORE("Failed to load mesh components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_TEXTURE] * sizeof(CCTexture);
-  mcopy_memory(scene_data->textures, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->materials, file_data, &offset,
+				    header.obj_counts[SCENE_OBJ_INDEX_MATERIAL] +
+				    sizeof(CMaterial), data_size)) {
+    MERROR_CORE("Failed to load material components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_CAMERA] * sizeof(CCamera);
-  mcopy_memory(scene_data->cameras, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->textures, file_data, &offset,
+				    header.obj_counts[SCENE_OBJ_INDEX_TEXTURE] +
+				    sizeof(CCTexture), data_size)) {
+    MERROR_CORE("Failed to load texture components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D] * sizeof(CBoxCollider3D);
-  mcopy_memory(scene_data->box_colliders_3d, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->cameras, file_data, &offset,
+				    header.obj_counts[SCENE_OBJ_INDEX_CAMERA] +
+				    sizeof(CCamera), data_size)) {
+    MERROR_CORE("Failed to load camera components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D] * sizeof(CBallCollider3D);
-  mcopy_memory(scene_data->ball_colliders_3d, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->box_colliders_3d, file_data,
+				    &offset, header.obj_counts
+				    [SCENE_OBJ_INDEX_BOX_COLLIDER_3D] +
+				    sizeof(CBoxCollider3D), data_size)) {
+    MERROR_CORE("Failed to load box collider 3d components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_MESH_ASSET] * sizeof(AMesh);
-  mcopy_memory(scene_data->mesh_assets, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->ball_colliders_3d, file_data,
+				    &offset, header.obj_counts
+				    [SCENE_OBJ_INDEX_BALL_COLLIDER_3D] +
+				    sizeof(CBallCollider3D), data_size)) {
+    MERROR_CORE("Failed to load ball collider 3d components");
+    return FALSE;
+  }
 
-  copy_size = header.obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] * sizeof(ATexture);
-  mcopy_memory(scene_data->texture_assets, file_data + offset, copy_size);
-  offset += copy_size;
+  if (!scene_loader_helper_copy_sec(&scene_data->mesh_assets, file_data, &offset,
+				    header.obj_counts
+				    [SCENE_OBJ_INDEX_MESH_ASSET] + sizeof(AMesh),
+				    data_size)) {
+    MERROR_CORE("Failed to load mesh assets structs");
+    return FALSE;
+  }
+
+  if (!scene_loader_helper_copy_sec(&scene_data->texture_assets, file_data,
+				    &offset, header.obj_counts
+				    [SCENE_OBJ_INDEX_TEXTURE_ASSET] +
+				    sizeof(ATexture), data_size)) {
+    MERROR_CORE("Failed to load texture asset structs");
+    return FALSE;
+  }
 
   //MTRACE_CORE("%s", file_data + offset);
 
@@ -356,5 +395,18 @@ static b8 scene_loader_get_file_data(StringView path, char** data, u64* size) {
 
   fclose(file);
 
+  return TRUE;
+}
+
+ static b8 scene_loader_helper_copy_sec(void* dest, void* src, u64* offset,
+					u64 copy_size, u64 data_size) {
+  
+  if (copy_size > data_size - *offset) {
+    MERROR_CORE("Invalid scenebin section size");
+    return FALSE;
+  }
+
+  mcopy_memory(dest, src + *offset, copy_size);
+  *offset += copy_size;
   return TRUE;
 }

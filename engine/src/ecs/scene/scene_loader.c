@@ -187,9 +187,11 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
     return FALSE;
   }
 
-  mfree(sig, 5, MEMORY_TAG_STRING);
+  mfree(sig, SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
 
   // @TODO: Check for file signature.
+
+  scene_data->drawable_handles = darray_create(Handle32);
 
   scene_data->entities =
     darray_create_reserved(Entity, header.obj_counts[SCENE_OBJ_INDEX_ENTITY]);
@@ -227,42 +229,42 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   // @TODO: This memory moght be aligned wrong.
 
   if (!scene_loader_helper_copy_sec(&scene_data->entities, file_data, &offset,
-				    header.obj_counts[SCENE_OBJ_INDEX_ENTITY] +
+				    header.obj_counts[SCENE_OBJ_INDEX_ENTITY],
 				    sizeof(Entity), data_size)) {
     MERROR_CORE("Failed to load entities");
     return FALSE;
   }
 
   if (!scene_loader_helper_copy_sec(&scene_data->codes, file_data, &offset,
-				    header.obj_counts[SCENE_OBJ_INDEX_CODE] +
+				    header.obj_counts[SCENE_OBJ_INDEX_CODE],
 				    sizeof(CCode), data_size)) {
     MERROR_CORE("Failed to load code components");
     return FALSE;
   }
 
   if (!scene_loader_helper_copy_sec(&scene_data->meshes, file_data, &offset,
-				    header.obj_counts[SCENE_OBJ_INDEX_MESH] +
+				    header.obj_counts[SCENE_OBJ_INDEX_MESH],
 				    sizeof(CMesh), data_size)) {
     MERROR_CORE("Failed to load mesh components");
     return FALSE;
   }
 
   if (!scene_loader_helper_copy_sec(&scene_data->materials, file_data, &offset,
-				    header.obj_counts[SCENE_OBJ_INDEX_MATERIAL] +
+				    header.obj_counts[SCENE_OBJ_INDEX_MATERIAL],
 				    sizeof(CMaterial), data_size)) {
     MERROR_CORE("Failed to load material components");
     return FALSE;
   }
 
   if (!scene_loader_helper_copy_sec(&scene_data->textures, file_data, &offset,
-				    header.obj_counts[SCENE_OBJ_INDEX_TEXTURE] +
+				    header.obj_counts[SCENE_OBJ_INDEX_TEXTURE],
 				    sizeof(CCTexture), data_size)) {
     MERROR_CORE("Failed to load texture components");
     return FALSE;
   }
 
   if (!scene_loader_helper_copy_sec(&scene_data->cameras, file_data, &offset,
-				    header.obj_counts[SCENE_OBJ_INDEX_CAMERA] +
+				    header.obj_counts[SCENE_OBJ_INDEX_CAMERA],
 				    sizeof(CCamera), data_size)) {
     MERROR_CORE("Failed to load camera components");
     return FALSE;
@@ -270,7 +272,7 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
 
   if (!scene_loader_helper_copy_sec(&scene_data->box_colliders_3d, file_data,
 				    &offset, header.obj_counts
-				    [SCENE_OBJ_INDEX_BOX_COLLIDER_3D] +
+				    [SCENE_OBJ_INDEX_BOX_COLLIDER_3D],
 				    sizeof(CBoxCollider3D), data_size)) {
     MERROR_CORE("Failed to load box collider 3d components");
     return FALSE;
@@ -278,7 +280,7 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
 
   if (!scene_loader_helper_copy_sec(&scene_data->ball_colliders_3d, file_data,
 				    &offset, header.obj_counts
-				    [SCENE_OBJ_INDEX_BALL_COLLIDER_3D] +
+				    [SCENE_OBJ_INDEX_BALL_COLLIDER_3D],
 				    sizeof(CBallCollider3D), data_size)) {
     MERROR_CORE("Failed to load ball collider 3d components");
     return FALSE;
@@ -286,7 +288,7 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
 
   if (!scene_loader_helper_copy_sec(&scene_data->mesh_assets, file_data, &offset,
 				    header.obj_counts
-				    [SCENE_OBJ_INDEX_MESH_ASSET] + sizeof(AMesh),
+				    [SCENE_OBJ_INDEX_MESH_ASSET], sizeof(AMesh),
 				    data_size)) {
     MERROR_CORE("Failed to load mesh assets structs");
     return FALSE;
@@ -294,7 +296,7 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
 
   if (!scene_loader_helper_copy_sec(&scene_data->texture_assets, file_data,
 				    &offset, header.obj_counts
-				    [SCENE_OBJ_INDEX_TEXTURE_ASSET] +
+				    [SCENE_OBJ_INDEX_TEXTURE_ASSET],
 				    sizeof(ATexture), data_size)) {
     MERROR_CORE("Failed to load texture asset structs");
     return FALSE;
@@ -399,7 +401,9 @@ static b8 scene_loader_get_file_data(StringView path, char** data, u64* size) {
 }
 
  static b8 scene_loader_helper_copy_sec(void* dest, void* src, u64* offset,
-					u64 copy_size, u64 data_size) {
+					u64 count, u64 stride, u64 data_size) {
+
+   u64 copy_size = count * stride;
   
   if (copy_size > data_size - *offset) {
     MERROR_CORE("Invalid scenebin section size");
@@ -407,6 +411,7 @@ static b8 scene_loader_get_file_data(StringView path, char** data, u64* size) {
   }
 
   mcopy_memory(dest, src + *offset, copy_size);
+  darray_set_length(dest, count);
   *offset += copy_size;
   return TRUE;
 }

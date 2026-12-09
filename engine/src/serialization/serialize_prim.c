@@ -2,6 +2,26 @@
 
 #include "core/mg_memory.h"
 
+static b8 writer_check_capacity(SerializationWriter* writer, size_t size) {
+  if (writer->failed) return FALSE;
+
+  if (size > writer->capacity - writer->offset) {
+    writer->failed = TRUE;
+    return FALSE;
+  }
+  return TRUE;
+}
+
+static b8 reader_check_capacity(SerializationReader* reader, size_t size) {
+  if (reader->failed) return FALSE;
+
+  if (size > reader->capacity - reader->offset) {
+    reader->failed = TRUE;
+    return FALSE;
+  }
+  return TRUE;
+}
+
 static void write_big_endian(u8* buf, u64 val, size_t size) {
   for (size_t i = 0; i < size; i++) {
     buf[i] = (u8)(val >> (8 * (size - 1 - i)));
@@ -96,3 +116,64 @@ f64 deserialize_f64(const u8* buf) {
   mg_memcpy(&val, &bits, sizeof(val));
   return val;
 }
+
+void writer_u16(SerializationWriter* writer, u16 val) {
+  if (!writer_check_capacity(writer, 2)) return;
+  serialize_u16(writer->buf + writer->offset, val);
+  writer->offset += 2;
+}
+
+void writer_i16(SerializationWriter* writer, i16 val) {
+  if (!writer_check_capacity(writer, 2)) return;
+  serialize_i16(writer->buf + writer->offset, val);
+  writer->offset += 2;
+}
+
+void writer_u32(SerializationWriter* writer, u32 val) {
+  if (!writer_check_capacity(writer, 4)) return;
+  serialize_u32(writer->buf + writer->offset, val);
+  writer->offset += 4;
+}
+
+void writer_i32(SerializationWriter* writer, i32 val) {
+  if (!writer_check_capacity(writer, 4)) return;
+  serialize_i32(writer->buf + writer->offset, val);
+  writer->offset += 4;
+}
+
+void writer_u64(SerializationWriter* writer, u64 val)  {
+  if (!writer_check_capacity(writer, 8)) return;
+  serialize_u64(writer->buf + writer->offset, val);
+  writer->offset += 8;
+}
+
+void writer_i64(SerializationWriter* writer, i64 val) {
+  if (!writer_check_capacity(writer, 8)) return;
+  serialize_i64(writer->buf + writer->offset, val);
+  writer->offset += 8;
+}
+
+void writer_f32(SerializationWriter* writer, f32 val) {
+  if (!writer_check_capacity(writer, 4)) return;
+  serialize_f32(writer->buf + writer->offset, val);
+  writer->offset += 4;
+}
+
+void writer_f64(SerializationWriter* writer, f64 val) {
+  if (!writer_check_capacity(writer, 8)) return;
+  serialize_f64(writer->buf + writer->offset, val);
+  writer->offset += 8;
+}
+
+u16 reader_u16(SerializationReader* reader) {
+  
+}
+
+i16 reader_i16(SerializationReader* reader);
+u32 reader_u32(SerializationReader* reader);
+i32 reader_i32(SerializationReader* reader);
+u64 reader_u64(SerializationReader* reader);
+i64 reader_i64(SerializationReader* reader);
+
+f32 reader_f32(SerializationReader* reader);
+f64 reader_f64(SerializationReader* reader);

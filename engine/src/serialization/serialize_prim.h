@@ -29,3 +29,23 @@ MGAPI i64 deserialize_i64(const u8* buf);
 
 MGAPI f32 deserialize_f32(const u8* buf);
 MGAPI f64 deserialize_f64(const u8* buf);
+
+MGAPI void writer_u16(SerializationWriter* writer, u16 val);
+MGAPI void writer_i16(SerializationWriter* writer, i16 val);
+MGAPI void writer_u32(SerializationWriter* writer, u32 val);
+MGAPI void writer_i32(SerializationWriter* writer, i32 val);
+MGAPI void writer_u64(SerializationWriter* writer, u64 val);
+MGAPI void writer_i64(SerializationWriter* writer, i64 val);
+
+MGAPI void writer_f32(SerializationWriter* writer, f32 val);
+MGAPI void writer_f64(SerializationWriter* writer, f64 val);
+
+MGAPI u16 reader_u16(SerializationReader* reader);
+MGAPI i16 reader_i16(SerializationReader* reader);
+MGAPI u32 reader_u32(SerializationReader* reader);
+MGAPI i32 reader_i32(SerializationReader* reader);
+MGAPI u64 reader_u64(SerializationReader* reader);
+MGAPI i64 reader_i64(SerializationReader* reader);
+
+MGAPI f32 reader_f32(SerializationReader* reader);
+MGAPI f64 reader_f64(SerializationReader* reader);

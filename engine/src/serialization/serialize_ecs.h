@@ -8,13 +8,15 @@
 #include "serialization/serialization.h"
 #include "ecs/ecs_types.h"
 
-SBuffer serialize_entity(Entity* obj);
-SBuffer serialize_ccode(CCode* obj);
-SBuffer serialize_cmesh(CMesh* obj);
-SBuffer serialize_cmaterial(CMaterial* obj);
-SBuffer serialize_cctexture(CCTexture* obj);
-SBuffer serialize_cboxcollider3d(CBoxCollider3D* obj);
-SBuffer serialize_cballcollider3d(CBallCollider3D* obj);
-SBuffer serialize_amesh(AMesh* obj);
-SBuffer serialize_atexture(ATexture* obj);
+#define TRANSFORM_SERIALIZED_SIZE (10 * sizeof(f32))
+
+MGAPI b8 serialize_entity(SerializationWriter* writer, Entity* obj);
+MGAPI b8 serialize_ccode(SerializationWriter* writer, CCode* obj);
+MGAPI b8 serialize_cmesh(SerializationWriter* writer, CMesh* obj);
+MGAPI b8 serialize_cmaterial(SerializationWriter* writer, CMaterial* obj);
+MGAPI b8 serialize_cctexture(SerializationWriter* writer, CCTexture* obj);
+MGAPI b8 serialize_cboxcollider3d(SerializationWriter* writer, CBoxCollider3D* obj);
+MGAPI b8 serialize_cballcollider3d(SerializationWriter* writer, CBallCollider3D* obj);
+MGAPI b8 serialize_amesh(SerializationWriter* writer, AMesh* obj);
+MGAPI b8 serialize_atexture(SerializationWriter* writer, ATexture* obj);
 

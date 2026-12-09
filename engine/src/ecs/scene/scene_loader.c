@@ -50,6 +50,7 @@ MGAPI b8 scene_load(StringView name) {
   }
 
   MTRACE_CORE("Loaded Scene ECS Data.");
+  MTRACE("mesh asset array ptr: %ull", data->mesh_assets);
 
   if (!scene_load_assets(data)) {
     MERROR_CORE("Failed to load assets");
@@ -287,6 +288,8 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
     goto cleanup;
   }
 
+    MTRACE("before mesh asset array ptr: %ull", scene_data->mesh_assets);
+
   if (!scene_loader_helper_copy_sec(&scene_data->mesh_assets, file_data, &offset,
 				    header.obj_counts
 				    [SCENE_OBJ_INDEX_MESH_ASSET], sizeof(AMesh),
@@ -294,6 +297,8 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
     MERROR_CORE("Failed to load mesh assets structs");
     goto cleanup;
   }
+
+    MTRACE("after  mesh asset array ptr: %ull", scene_data->mesh_assets);
 
   if (!scene_loader_helper_copy_sec(&scene_data->texture_assets, file_data,
 				    &offset, header.obj_counts
@@ -304,6 +309,7 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   }
 
   //MTRACE_CORE("%s", file_data + offset);
+
 
   result = TRUE;
 
@@ -318,11 +324,16 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
       result = FALSE;
     }
   }
+
+
+  MTRACE("%u", result);
   
   return result;
 }
 
 b8 scene_load_assets(SceneData* data) {
+
+    MTRACE("mesh asset array ptr: %ull", data->mesh_assets);
 
   if (!scene_load_mesh_assets(data)) {
     MERROR_CORE("Failed to load mesh assets.");
@@ -340,7 +351,9 @@ b8 scene_load_assets(SceneData* data) {
 
 b8 scene_load_mesh_assets(SceneData* data) {
 
-  MTRACE_CORE("%u", darray_get_length(data->mesh_assets));
+    MTRACE("mesh asset array ptr: %ull", data->mesh_assets);
+
+  //MTRACE_CORE("%u", darray_get_length(data->mesh_assets));
   MTRACE_CORE("%s", data->mesh_assets[0].model_path);
 
   for (u32 i = 0; i < darray_get_length(data->mesh_assets); i++) {
@@ -413,11 +426,11 @@ static b8 scene_loader_get_file_data(StringView path, char** data, u64* size) {
   return TRUE;
 }
 
- static b8 scene_loader_helper_copy_sec(void* dest, void* src, u64* offset,
-					u64 count, u64 stride, u64 data_size) {
+static b8 scene_loader_helper_copy_sec(void* dest, void* src, u64* offset,
+				       u64 count, u64 stride, u64 data_size) {
 
-   u64 copy_size = count * stride;
-  
+  u64 copy_size = count * stride;
+   
   if (copy_size > data_size - *offset) {
     MERROR_CORE("Invalid scenebin section size");
     return FALSE;

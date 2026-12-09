@@ -15,7 +15,7 @@
 #include "renderer/renderer_types.h"
 #include "vendor/stb_image.h"
 #include "core/log.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "define.h"
 #include "maths/maths_util.h"
 #include "vulkan_device.h"
@@ -352,7 +352,7 @@ void vulkan_backend_shutdown(RendererBackend* renderer_backend) {
                 string_VkResult(queue_wait_idle_result));
   }
 
-  mfree(vulkan_context.render_complete_semaphores,
+  mg_free(vulkan_context.render_complete_semaphores,
         vulkan_context.swapchain_image_count * sizeof(VkSemaphore),
         MEMORY_TAG_RENDERER);
 
@@ -368,15 +368,15 @@ void vulkan_backend_shutdown(RendererBackend* renderer_backend) {
                         vulkan_context.swapchain,
                         vulkan_context.allocator);
 
-  mfree(vulkan_context.swapchain_image_views,
+  mg_free(vulkan_context.swapchain_image_views,
         vulkan_context.swapchain_image_count * sizeof(VkImageView),
         MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.swapchain_images,
+  mg_free(vulkan_context.swapchain_images,
         vulkan_context.swapchain_image_count * sizeof(VkImage),
         MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.debug_messenger, sizeof(VkDebugUtilsMessengerEXT),
+  mg_free(vulkan_context.debug_messenger, sizeof(VkDebugUtilsMessengerEXT),
         MEMORY_TAG_RENDERER);
 
   PFN_vkDestroyDebugUtilsMessengerEXT fp_vkDestroyDebugUtilsMessengerEXT =
@@ -405,30 +405,30 @@ b8 vulkan_backend_load_scene() {
     darray_get_length(vulkan_context.scene_data->drawable_handles);
 
   vulkan_context.uniform_bufs =
-    mallocate(vulkan_context.uniform_object_count *
+    mg_malloc(vulkan_context.uniform_object_count *
 	      sizeof(VkBuffer) * MAX_FRAMES_IN_FLIGHT,
 	      MEMORY_TAG_RENDERER);
 
   vulkan_context.uniform_buf_mem =
-    mallocate(vulkan_context.uniform_object_count *
+    mg_malloc(vulkan_context.uniform_object_count *
 	      sizeof(VkDeviceMemory) * MAX_FRAMES_IN_FLIGHT,
 	      MEMORY_TAG_RENDERER);
 
   vulkan_context.uniform_buf_mem_map =
-    mallocate(vulkan_context.uniform_object_count *
+    mg_malloc(vulkan_context.uniform_object_count *
 	      sizeof(void*) * MAX_FRAMES_IN_FLIGHT,
 	      MEMORY_TAG_RENDERER);
 
   vulkan_context.ui_ubufs =
-    mallocate(sizeof(VkBuffer) * MAX_FRAMES_IN_FLIGHT,
+    mg_malloc(sizeof(VkBuffer) * MAX_FRAMES_IN_FLIGHT,
               MEMORY_TAG_RENDERER);
 
   vulkan_context.ui_ubuf_mem =
-    mallocate(sizeof(VkDeviceMemory) * MAX_FRAMES_IN_FLIGHT,
+    mg_malloc(sizeof(VkDeviceMemory) * MAX_FRAMES_IN_FLIGHT,
               MEMORY_TAG_RENDERER);
 
   vulkan_context.ui_ubuf_mem_map =
-    mallocate(sizeof(void*) * MAX_FRAMES_IN_FLIGHT,
+    mg_malloc(sizeof(void*) * MAX_FRAMES_IN_FLIGHT,
               MEMORY_TAG_RENDERER);
 
 
@@ -527,11 +527,11 @@ b8 vulkan_backend_unload_scene() {
 		    vulkan_context.allocator);
   }
 
-  mfree(vulkan_context.index_buf_mem,
+  mg_free(vulkan_context.index_buf_mem,
 	mesh_count * sizeof(VkDeviceMemory),
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.index_bufs,
+  mg_free(vulkan_context.index_bufs,
 	mesh_count * sizeof(VkBuffer),
 	MEMORY_TAG_RENDERER);
 
@@ -547,11 +547,11 @@ b8 vulkan_backend_unload_scene() {
 		    vulkan_context.allocator);
   }
 
-  mfree(vulkan_context.vertex_bufs,
+  mg_free(vulkan_context.vertex_bufs,
 	mesh_count * sizeof(VkBuffer),
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.vertex_buf_mem,
+  mg_free(vulkan_context.vertex_buf_mem,
 	mesh_count * sizeof(VkDeviceMemory),
 	MEMORY_TAG_RENDERER);
 
@@ -588,11 +588,11 @@ b8 vulkan_backend_unload_scene() {
     }
   }
 
-  mfree(vulkan_context.ui_descriptor_sets,
+  mg_free(vulkan_context.ui_descriptor_sets,
 	sizeof(VkDescriptorSet) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.pbr_descriptor_sets,
+  mg_free(vulkan_context.pbr_descriptor_sets,
 	sizeof(VkDescriptorSet) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
@@ -604,17 +604,17 @@ b8 vulkan_backend_unload_scene() {
 		       vulkan_context.allocator);
   }
 
-  mfree(vulkan_context.texture_image_views,
+  mg_free(vulkan_context.texture_image_views,
 	texture_count * sizeof(VkImageView),
 	MEMORY_TAG_RENDERER);
 
   // Free texture images
 
-  mfree(vulkan_context.texture_image_mem,
+  mg_free(vulkan_context.texture_image_mem,
 	texture_count * sizeof(VkDeviceMemory),
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.texture_images,
+  mg_free(vulkan_context.texture_images,
 	texture_count * sizeof(VkImage),
 	MEMORY_TAG_RENDERER);
   
@@ -652,30 +652,30 @@ b8 vulkan_backend_unload_scene() {
     }
   }
 
-  mfree(vulkan_context.uniform_bufs,
+  mg_free(vulkan_context.uniform_bufs,
 	vulkan_context.uniform_object_count *
 	sizeof(VkBuffer) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.uniform_buf_mem,
+  mg_free(vulkan_context.uniform_buf_mem,
 	vulkan_context.uniform_object_count *
 	sizeof(VkDeviceMemory) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.uniform_buf_mem_map,
+  mg_free(vulkan_context.uniform_buf_mem_map,
 	vulkan_context.uniform_object_count *
 	sizeof(void*) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.ui_ubufs,
+  mg_free(vulkan_context.ui_ubufs,
 	sizeof(VkBuffer) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.ui_ubuf_mem,
+  mg_free(vulkan_context.ui_ubuf_mem,
 	sizeof(VkDeviceMemory) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
-  mfree(vulkan_context.ui_ubuf_mem_map,
+  mg_free(vulkan_context.ui_ubuf_mem_map,
 	sizeof(void*) * MAX_FRAMES_IN_FLIGHT,
 	MEMORY_TAG_RENDERER);
 
@@ -715,7 +715,7 @@ b8 vulkan_backend_start_frame(RendererBackend* renderer_backend,
 
   VkResult reset_command_buffer_result =
     vkResetCommandBuffer(vulkan_context.command_buffers
-                         [vulkan_context.current_frame_index], ZERO);
+                         [vulkan_context.current_frame_index], 0);
 
   if (reset_command_buffer_result != VK_SUCCESS) {
     MERROR_CORE("Failed to reset vulkan command buffer: %s",
@@ -743,7 +743,7 @@ b8 vulkan_backend_start_frame(RendererBackend* renderer_backend,
   // Begin command buffer recording
   VkCommandBufferBeginInfo command_buffer_begin_info = {
     VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
-  command_buffer_begin_info.flags = ZERO;
+  command_buffer_begin_info.flags = 0;
   command_buffer_begin_info.pInheritanceInfo = NULL_PTR;
 
   VkResult begin_command_buffer_result =
@@ -759,7 +759,7 @@ b8 vulkan_backend_start_frame(RendererBackend* renderer_backend,
   transition_image_layout(vulkan_context.swapchain_images
                           [vulkan_context.current_image_index],
                           VK_IMAGE_LAYOUT_UNDEFINED,
-                          VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, ZERO,
+                          VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, 0,
                           VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
                           VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
                           VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -951,7 +951,7 @@ b8 vulkan_backend_end_frame(RendererBackend* renderer_backend, f64 delta_time) {
 
   transition_image_layout(
                           vulkan_context.swapchain_images[vulkan_context.current_image_index], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                          VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, ZERO,
+                          VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, 0,
                           VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
 
   // End command buffer recording
@@ -1049,7 +1049,7 @@ void vulkan_backend_copy_ui_vertices() {
     darray_get_length(vulkan_context.ui_data->rect_vertices) *
     sizeof(UiVertex);
 
-  mcopy_memory(vulkan_context.ui_vdata,
+  mg_memcpy(vulkan_context.ui_vdata,
 	       vulkan_context.ui_data->rect_vertices,
 	       ui_buf_size);
 }
@@ -1146,7 +1146,7 @@ static b8 vulkan_create_debug_messenger() {
 
   VkDebugUtilsMessengerCreateInfoEXT debug_messenger_create_info = {
     VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT};
-  debug_messenger_create_info.flags = ZERO;
+  debug_messenger_create_info.flags = 0;
   debug_messenger_create_info.messageSeverity = debug_message_severity_flags;
   debug_messenger_create_info.messageType = debug_message_type_flags;
   debug_messenger_create_info.pfnUserCallback = &vulkan_debug_callback;
@@ -1157,7 +1157,7 @@ static b8 vulkan_create_debug_messenger() {
     (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(vulkan_context.instance,
                                                               "vkCreateDebugUtilsMessengerEXT");
   // Create debug messenger
-  vulkan_context.debug_messenger = mallocate(sizeof(VkDebugUtilsMessengerEXT), MEMORY_TAG_RENDERER);
+  vulkan_context.debug_messenger = mg_malloc(sizeof(VkDebugUtilsMessengerEXT), MEMORY_TAG_RENDERER);
   VkResult create_debug_utils_messenger_result =
     fp_vkCreateDebugUtilsMessengerEXT(vulkan_context.instance, &debug_messenger_create_info,
                                       vulkan_context.allocator, vulkan_context.debug_messenger);
@@ -1185,7 +1185,7 @@ static b8 vulkan_get_swapchain_images() {
     return FALSE;
   }
   vulkan_context.swapchain_images =
-    mallocate(vulkan_context.swapchain_image_count * sizeof(VkImage), MEMORY_TAG_RENDERER);
+    mg_malloc(vulkan_context.swapchain_image_count * sizeof(VkImage), MEMORY_TAG_RENDERER);
   VkResult get_swapchain_images_result = vkGetSwapchainImagesKHR(
                                                                  vulkan_context.logical_device, vulkan_context.swapchain,
                                                                  &vulkan_context.swapchain_image_count, vulkan_context.swapchain_images);
@@ -1199,9 +1199,9 @@ static b8 vulkan_get_swapchain_images() {
 
 static b8 vulkan_create_image_views() {
   vulkan_context.swapchain_image_views =
-    mallocate(vulkan_context.swapchain_image_count * sizeof(VkImageView), MEMORY_TAG_RENDERER);
+    mg_malloc(vulkan_context.swapchain_image_count * sizeof(VkImageView), MEMORY_TAG_RENDERER);
   for (u32 i = 0; i < vulkan_context.swapchain_image_count; i++) {
-    VkImageViewCreateFlags image_view_create_flags = ZERO;
+    VkImageViewCreateFlags image_view_create_flags = 0;
 
     VkComponentMapping component_mapping;
     component_mapping.r = VK_COMPONENT_SWIZZLE_IDENTITY;
@@ -1424,10 +1424,10 @@ static b8 vulkan_create_texture_image() {
     darray_get_length(vulkan_context.scene_data->texture_assets);
 
   vulkan_context.texture_images =
-    mallocate(texture_count * sizeof(VkImage), MEMORY_TAG_RENDERER); 
+    mg_malloc(texture_count * sizeof(VkImage), MEMORY_TAG_RENDERER); 
 
   vulkan_context.texture_image_mem =
-    mallocate(texture_count * sizeof(VkDeviceMemory),
+    mg_malloc(texture_count * sizeof(VkDeviceMemory),
 	      MEMORY_TAG_RENDERER); // @TODO: Free
   
   for(u32 i = 0; i < texture_count; i++) {
@@ -1452,7 +1452,7 @@ static b8 vulkan_create_texture_image() {
     VkResult map_mem_res =
       vkMapMemory(vulkan_context.logical_device,
                   vulkan_context.staging_texture_buf_mem,
-		  0, image_size, ZERO, &data);
+		  0, image_size, 0, &data);
     
     if (map_mem_res != VK_SUCCESS) {
       MERROR_CORE("Failed to map staging texture buffer memory: %s",
@@ -1460,7 +1460,7 @@ static b8 vulkan_create_texture_image() {
       return FALSE;
     }
     
-    mcopy_memory(data, p_texture->texture_data, image_size);
+    mg_memcpy(data, p_texture->texture_data, image_size);
     vkUnmapMemory(vulkan_context.logical_device,
                   vulkan_context.staging_texture_buf_mem);
     
@@ -1526,7 +1526,7 @@ static b8 vulkan_create_texture_image_view() {
     darray_get_length(vulkan_context.scene_data->texture_assets);
 
   vulkan_context.texture_image_views =
-    mallocate(texture_count * sizeof(VkImageView),
+    mg_malloc(texture_count * sizeof(VkImageView),
 	      MEMORY_TAG_RENDERER); 
     
   VkComponentMapping component_mapping;
@@ -1612,11 +1612,11 @@ static b8 vulkan_create_vertex_buffers() {
     darray_get_length(vulkan_context.scene_data->mesh_assets);
 
   vulkan_context.vertex_bufs =
-    mallocate(mesh_count * sizeof(VkBuffer),
+    mg_malloc(mesh_count * sizeof(VkBuffer),
 	      MEMORY_TAG_RENDERER); 
 
   vulkan_context.vertex_buf_mem =
-    mallocate(mesh_count * sizeof(VkDeviceMemory),
+    mg_malloc(mesh_count * sizeof(VkDeviceMemory),
 	      MEMORY_TAG_RENDERER);
 
   for (u32 i = 0; i < mesh_count;i++) {
@@ -1639,7 +1639,7 @@ static b8 vulkan_create_vertex_buffers() {
     VkResult map_staging_mem_res =
       vkMapMemory(vulkan_context.logical_device,
 		  vulkan_context.staging_vertex_buffer_mem, 0,
-                  buffer_size, ZERO, &vertex_data);
+                  buffer_size, 0, &vertex_data);
 
     if (map_staging_mem_res != VK_SUCCESS) {
       MERROR_CORE("Failed to map vulkan staging buffer memory: %s",
@@ -1647,7 +1647,7 @@ static b8 vulkan_create_vertex_buffers() {
       return FALSE;
     }
 
-    mcopy_memory(vertex_data,
+    mg_memcpy(vertex_data,
 		 vulkan_context.scene_data->mesh_assets[i].vertices,
 		 buffer_size);
     vkUnmapMemory(vulkan_context.logical_device,
@@ -1700,7 +1700,7 @@ static b8 vulkan_create_vertex_buffers() {
     return FALSE;
   }
 
-  mcopy_memory(vulkan_context.ui_vdata,
+  mg_memcpy(vulkan_context.ui_vdata,
 	       vulkan_context.ui_data->rect_vertices,
 	       ui_buf_size);
 
@@ -1715,11 +1715,11 @@ static b8 vulkan_create_index_buffer() {
     darray_get_length(vulkan_context.scene_data->mesh_assets);
 
   vulkan_context.index_bufs =
-    mallocate(mesh_count * sizeof(VkBuffer),
+    mg_malloc(mesh_count * sizeof(VkBuffer),
 	      MEMORY_TAG_RENDERER); // @TODO: Free
 
   vulkan_context.index_buf_mem =
-    mallocate(mesh_count * sizeof(VkDeviceMemory),
+    mg_malloc(mesh_count * sizeof(VkDeviceMemory),
 	      MEMORY_TAG_RENDERER); // @TODO: Free
 
   for (u32 i = 0; i < mesh_count; i++) {
@@ -1740,13 +1740,13 @@ static b8 vulkan_create_index_buffer() {
     VkResult map_mem_res =
       vkMapMemory(vulkan_context.logical_device,
 		  vulkan_context.staging_index_buffer_mem, 0,
-                  buffer_size, ZERO, &index_data);
+                  buffer_size, 0, &index_data);
     if (map_mem_res != VK_SUCCESS) {
       MERROR_CORE("Failed to map index staging buffer memory: %s",
                   string_VkResult(map_mem_res));
       return FALSE;
     }
-    mcopy_memory(index_data,
+    mg_memcpy(index_data,
 		 vulkan_context.scene_data->mesh_assets[i].indices,
 		 buffer_size);
 
@@ -1799,7 +1799,7 @@ static b8 vulkan_create_index_buffer() {
     return FALSE;
   }
 
-  mcopy_memory(vulkan_context.ui_idata,
+  mg_memcpy(vulkan_context.ui_idata,
 	       vulkan_context.ui_data->rect_indices,
 	       ui_buf_size);
 
@@ -1830,7 +1830,7 @@ static b8 vulkan_create_uniform_buffers() {
         vkMapMemory(vulkan_context.logical_device,
                     vulkan_context.uniform_buf_mem
 		    [(i * MAX_FRAMES_IN_FLIGHT) + j],
-                    0, buffer_size, ZERO,
+                    0, buffer_size, 0,
 		    &vulkan_context.uniform_buf_mem_map
 		    [(i * MAX_FRAMES_IN_FLIGHT) + j]);
 
@@ -1859,7 +1859,7 @@ static b8 vulkan_create_uniform_buffers() {
     VkResult map_mem_res =
       vkMapMemory(vulkan_context.logical_device,
                   vulkan_context.ui_ubuf_mem[i],
-                  0, buffer_size, ZERO,
+                  0, buffer_size, 0,
                   &vulkan_context.ui_ubuf_mem_map[i]);
 
     if (map_mem_res != VK_SUCCESS) {
@@ -1920,7 +1920,7 @@ static b8 vulkan_create_descriptor_sets() {
   u32 object_count = darray_get_length(vulkan_context.objects);
 
   vulkan_context.pbr_descriptor_sets =
-    mallocate(object_count *
+    mg_malloc(object_count *
 	      sizeof(VkDescriptorSet) *
 	      MAX_FRAMES_IN_FLIGHT,
 	      MEMORY_TAG_RENDERER);
@@ -2004,7 +2004,7 @@ static b8 vulkan_create_descriptor_sets() {
   // UI
 
   vulkan_context.ui_descriptor_sets =
-    mallocate(sizeof(VkDescriptorSet) * MAX_FRAMES_IN_FLIGHT,
+    mg_malloc(sizeof(VkDescriptorSet) * MAX_FRAMES_IN_FLIGHT,
               MEMORY_TAG_RENDERER);
 
   VkDescriptorSetLayout ui_layouts[MAX_FRAMES_IN_FLIGHT];
@@ -2080,7 +2080,7 @@ static b8 vulkan_allocate_command_buffers() {
 static b8 vulkan_create_sync_primatives() {
 
   vulkan_context.render_complete_semaphores =
-    mallocate(vulkan_context.swapchain_image_count *
+    mg_malloc(vulkan_context.swapchain_image_count *
 	      sizeof(VkSemaphore), MEMORY_TAG_RENDERER);
 
   VkSemaphoreCreateInfo present_complete_semaphore_create_info = {
@@ -2174,7 +2174,7 @@ static b8 vulkan_create_swapchain(VkSwapchainKHR old_swapchain) {
     .imageArrayLayers = 1,  // @MAGIC_NUMBER
     .imageUsage = image_usage_flags,
     .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
-    .queueFamilyIndexCount = ZERO,
+    .queueFamilyIndexCount = 0,
     .pQueueFamilyIndices = NULL_PTR,
     .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
     .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
@@ -2229,7 +2229,7 @@ static b8 vulkan_recreate_swapchain(u16 width, u16 height) {
   vkDestroySwapchainKHR(vulkan_context.logical_device,
 			old_swapchain, vulkan_context.allocator);
 
-  mfree(vulkan_context.swapchain_image_views,
+  mg_free(vulkan_context.swapchain_image_views,
         vulkan_context.swapchain_image_count * sizeof(VkImageView),
         MEMORY_TAG_RENDERER);
 
@@ -2287,7 +2287,7 @@ transition_image_layout(VkImage image,
 
   VkDependencyInfo dependency_info = {
     .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-    .dependencyFlags = ZERO,
+    .dependencyFlags = 0,
     .imageMemoryBarrierCount = 1,
     .pImageMemoryBarriers = &image_memory_barrier,
   };
@@ -2494,7 +2494,7 @@ static b8 update_uniform_buffer() {
        (vulkan_context.scene_data->entities
         [vulkan_context.scene_data->drawable_handles[i]].transform));
 
-    mcopy_memory(vulkan_context.uniform_buf_mem_map
+    mg_memcpy(vulkan_context.uniform_buf_mem_map
                  [(i * MAX_FRAMES_IN_FLIGHT) +
                   vulkan_context.current_frame_index],
                  &mvp_mat, sizeof(mvp_mat));
@@ -2514,7 +2514,7 @@ static b8 update_uniform_buffer() {
 	(f32)vulkan_context.swapchain_extent.height
       }));
 
-  mcopy_memory(vulkan_context.ui_ubuf_mem_map
+  mg_memcpy(vulkan_context.ui_ubuf_mem_map
                [vulkan_context.current_frame_index],
                &ui_mat, sizeof(Mat4));
 
@@ -2618,7 +2618,7 @@ static b8 create_image_view(VkImageView* view, VkImage image,
 
   VkImageViewCreateInfo view_create_info = {
     .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
-    .flags = ZERO,
+    .flags = 0,
     .image = image,
     .viewType = VK_IMAGE_VIEW_TYPE_2D,
     .format = format,
@@ -2746,7 +2746,7 @@ static b8 transition_tex_image_layout(VkCommandBuffer* cmd_buf,
   if (old_layout == VK_IMAGE_LAYOUT_UNDEFINED &&
       new_layout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
 
-    barrier.srcAccessMask = ZERO;
+    barrier.srcAccessMask = 0;
     barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
     src_stage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
     dst_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
@@ -2767,7 +2767,7 @@ static b8 transition_tex_image_layout(VkCommandBuffer* cmd_buf,
     return FALSE;
   }
 
-  vkCmdPipelineBarrier(*cmd_buf, src_stage, dst_stage, ZERO, 0,
+  vkCmdPipelineBarrier(*cmd_buf, src_stage, dst_stage, 0, 0,
 		       NULL_PTR, 0, NULL_PTR, 1, &barrier);
 
   return TRUE;
@@ -2820,7 +2820,7 @@ static VkFormat find_supported_format(const VkFormat* formats,
     }
   }
   MWARN_CORE("Couldn't find supported format with correct features");
-  return ZERO;
+  return 0;
 }
 
 static VkFormat find_supported_depth_format() {

@@ -8,7 +8,7 @@
 #include "data/darray.h"
 #include "define.h"
 #include "log.h"
-#include "mmemory.h"
+#include "mg_memory.h"
 
 typedef struct RegisteredEvent {
   void* listener;

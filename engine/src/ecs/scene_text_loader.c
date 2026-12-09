@@ -10,7 +10,7 @@
 #include <stdlib.h>
 
 #include "data/darray.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "asset/mg3d.h"
 #include "asset/texture.h"
 
@@ -60,8 +60,8 @@ b8 parse_scene(SceneData* data, FILE* file) {
 static b8 parse_entity(Handle32 handle, char* name) {
   MTRACE("Parsing entity: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_ENTITY);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_ENTITY);
+  mg_memcpy(name_copy, name, name_len);
   Entity new_entity = {
     .name = name_copy,
     .components = {NULL_HANDLE_32},
@@ -116,8 +116,8 @@ static b8 parse_entity(Handle32 handle, char* name) {
 static b8 parse_mesh(Handle32 handle, char* name) {
   MTRACE("Parsing mesh: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_ENTITY);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_ENTITY);
+  mg_memcpy(name_copy, name, name_len);
   CMesh new_mesh = {
     .name = name_copy,
   };
@@ -138,8 +138,8 @@ static b8 parse_mesh(Handle32 handle, char* name) {
 static b8 parse_material(Handle32 handle, char* name) {
   MTRACE("Parsing material: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_COMPONENT);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_COMPONENT);
+  mg_memcpy(name_copy, name, name_len);
   CMaterial new_material = {
     .name = name_copy,
   };
@@ -161,8 +161,8 @@ static b8 parse_material(Handle32 handle, char* name) {
 static b8 parse_texture(Handle32 handle, char* name) {
   MTRACE("Parsing texture: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_COMPONENT);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_COMPONENT);
+  mg_memcpy(name_copy, name, name_len);
   CCTexture new_texture = {
     .name = name_copy,
   };
@@ -185,8 +185,8 @@ static b8 parse_texture(Handle32 handle, char* name) {
 static b8 parse_camera(Handle32 handle, char* name) {
   MTRACE("Parsing camera: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_COMPONENT);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_COMPONENT);
+  mg_memcpy(name_copy, name, name_len);
   CCamera new_camera= {
     .name = name_copy,
     .fov = 90.0f,
@@ -215,8 +215,8 @@ static b8 parse_camera(Handle32 handle, char* name) {
 static b8 parse_box_collider_3d(Handle32 handle, char* name) {
   MTRACE("Parsing box collider 3D: %u,, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_COMPONENT);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_COMPONENT);
+  mg_memcpy(name_copy, name, name_len);
 
   CBoxCollider3D new_box = {
     .name = name_copy,
@@ -237,8 +237,8 @@ static b8 parse_box_collider_3d(Handle32 handle, char* name) {
 static b8 parse_mesh_asset(Handle32 handle, char* name) {
   MTRACE("Parsing mesh: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_MODEL);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_MODEL);
+  mg_memcpy(name_copy, name, name_len);
   AMesh new_mesh = {
     .name = name_copy,
   };
@@ -251,8 +251,8 @@ static b8 parse_mesh_asset(Handle32 handle, char* name) {
       break;
     } else if (strcmp(tokens[0], "path") == 0) {
       u64 path_len = strlen(tokens[1]) + 1;
-      char* path_copy = mallocate(path_len, MEMORY_TAG_MODEL);
-      mcopy_memory(path_copy, tokens[1], path_len);
+      char* path_copy = mg_malloc(path_len, MEMORY_TAG_MODEL);
+      mg_memcpy(path_copy, tokens[1], path_len);
       p_mesh->model_path = path_copy;
     }
   }
@@ -270,8 +270,8 @@ static b8 parse_mesh_asset(Handle32 handle, char* name) {
 static b8  parse_texture_asset(Handle32 handle, char* name) {
   MTRACE("Parsing texture asset: %u, %s", handle, name);
   u64 name_len = strlen(name) + 1;
-  char* name_copy = mallocate(name_len, MEMORY_TAG_COMPONENT);
-  mcopy_memory(name_copy, name, name_len);
+  char* name_copy = mg_malloc(name_len, MEMORY_TAG_COMPONENT);
+  mg_memcpy(name_copy, name, name_len);
   ATexture new_texture = {
     .name = name_copy,
   };
@@ -284,8 +284,8 @@ static b8  parse_texture_asset(Handle32 handle, char* name) {
       break;
     } else if (strcmp(tokens[0], "path") == 0) {
       u64 path_len = strlen(tokens[1]) + 1;
-      char* path_copy = mallocate(path_len, MEMORY_TAG_COMPONENT);
-      mcopy_memory(path_copy, tokens[1], path_len);
+      char* path_copy = mg_malloc(path_len, MEMORY_TAG_COMPONENT);
+      mg_memcpy(path_copy, tokens[1], path_len);
       p_texture->image_path = path_copy;
     }
   }

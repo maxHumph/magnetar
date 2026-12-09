@@ -7,7 +7,7 @@
 
 #include <vulkan/vk_enum_string_helper.h>
 
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 #include "vulkan_helper.h"
 #include "vulkan_util.h"
@@ -25,7 +25,7 @@ b8 vulkan_create_pbr_pipeline(VulkanContext* context) {
   VkPipelineShaderStageCreateInfo vert_pipeline_shader_stage_create_info = {
    .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
    .pNext = NULL_PTR,
-   .flags = ZERO,
+   .flags = 0,
    .stage = VK_SHADER_STAGE_VERTEX_BIT,
    .module = shader_module,
    .pName = "vertMain",
@@ -36,7 +36,7 @@ b8 vulkan_create_pbr_pipeline(VulkanContext* context) {
   VkPipelineShaderStageCreateInfo frag_pipeline_shader_stage_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
     .pNext = NULL_PTR,
-    .flags = ZERO,
+    .flags = 0,
     .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
     .module = shader_module,
     .pName = "fragMain",
@@ -272,7 +272,7 @@ b8 vulkan_create_ui_pipeline(VulkanContext* context) {
   VkPipelineInputAssemblyStateCreateInfo input_assembly_state_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
     .pNext = NULL_PTR,
-    .flags = ZERO,
+    .flags = 0,
     .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
     .primitiveRestartEnable = VK_FALSE,
   };
@@ -282,7 +282,7 @@ b8 vulkan_create_ui_pipeline(VulkanContext* context) {
   VkPipelineShaderStageCreateInfo vert_stage_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
     .pNext = NULL_PTR,
-    .flags = ZERO,
+    .flags = 0,
     .stage = VK_SHADER_STAGE_VERTEX_BIT,
     .module = shader_module,
     .pName = "vertMain",
@@ -313,7 +313,7 @@ b8 vulkan_create_ui_pipeline(VulkanContext* context) {
   VkPipelineViewportStateCreateInfo viewport_state_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
     .pNext = NULL_PTR,
-    .flags = ZERO,
+    .flags = 0,
     .viewportCount = 1,
     .pViewports = &viewport,
     .scissorCount = 1,
@@ -353,7 +353,7 @@ b8 vulkan_create_ui_pipeline(VulkanContext* context) {
   VkPipelineShaderStageCreateInfo frag_stage_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
     .pNext = NULL_PTR,
-    .flags = ZERO,
+    .flags = 0,
     .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
     .module = shader_module,
     .pName = "fragMain",
@@ -537,6 +537,6 @@ b8 vulkan_create_shader_module(VulkanContext* context, VkShaderModule* module, c
     return FALSE;
   }
 
-  mfree(shader_bin, shader_bin_size * sizeof(u8), MEMORY_TAG_RENDERER);
+  mg_free(shader_bin, shader_bin_size * sizeof(u8), MEMORY_TAG_RENDERER);
   return TRUE;
 }

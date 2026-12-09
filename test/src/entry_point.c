@@ -1,4 +1,4 @@
-#include <core/mmemory.h>
+#include <core/mg_memory.h>
 #include <entry_point.h>
 #include <platform/platform.h>
 #include <renderer/renderer_backend.h>
@@ -19,7 +19,7 @@ b8 create_game(Game* out_game) {
   out_game->on_render = on_render;
   out_game->on_resize = on_resize;
 
-  out_game->state = mallocate(sizeof(GameState), MEMORY_TAG_GAME);
+  out_game->state = mg_malloc(sizeof(GameState), MEMORY_TAG_GAME);
 
   return TRUE;
 }

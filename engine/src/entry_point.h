@@ -9,7 +9,7 @@
 
 #include "core/application.h"
 #include "core/log.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "game_interface.h"
 #include "data/mg_string.h"
 

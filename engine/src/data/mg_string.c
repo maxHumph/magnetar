@@ -1,33 +1,33 @@
 #include "mg_string.h"
 
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 #include <string.h>
 #include <stdarg.h>
 
-String create_string(const char* str_in) {
+String string_create(const char* str_in) {
   u64 length = sizeof(char) * strlen(str_in);
   u64 bytes = sizeof(u64) + length + 1;
-  char* head = mallocate(bytes, MEMORY_TAG_STRING);
+  char* head = mg_malloc(bytes, MEMORY_TAG_STRING);
   ((u64*)head)[0] = length;
 
   String str = head + sizeof(u64);
-  mcopy_memory(str, str_in, (length + 1) * sizeof(char));
+  mg_memcpy(str, str_in, (length + 1) * sizeof(char));
   str[length + 1] = '\n';
 
   return str;
 }
 
-void destroy_string(String str) {
+void string_destroy(String str) {
   u64 bytes = sizeof(u64) +
     ((string_get_length(str) + 1) * sizeof(char));
   char* head = str - sizeof(u64);
-  mfree(head, bytes, MEMORY_TAG_STRING);
+  mg_free(head, bytes, MEMORY_TAG_STRING);
 }
 
 String alloc_string(u64 length) {
   u64 bytes = sizeof(u64) + length + 1;
-  char* head = mallocate(bytes, MEMORY_TAG_STRING);
+  char* head = mg_malloc(bytes, MEMORY_TAG_STRING);
   ((u64*)head)[0] = length;
   String str = head + sizeof(u64);
   str[length + 1] = '\n';
@@ -39,8 +39,8 @@ String string_cat(String str_1, String str_2) {
   u64 str_1_len = string_get_length(str_1);
   u64 str_2_len = string_get_length(str_2);
   String new_str = alloc_string(str_1_len + str_2_len);
-  mcopy_memory(new_str, str_1, str_1_len);
-  mcopy_memory(new_str + str_1_len, str_2, str_2_len);
+  mg_memcpy(new_str, str_1, str_1_len);
+  mg_memcpy(new_str + str_1_len, str_2, str_2_len);
   return new_str;
 }
 

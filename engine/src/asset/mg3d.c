@@ -2,7 +2,7 @@
 
 #include "obj_loader.h"
 #include "data/darray.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 #define MG3D_BIN_SIG 0x4433474Du
 
@@ -28,7 +28,7 @@ b8 mg3d_load(const char* path, Vertex** vbuf, u32* vcount, u32** ibuf, u32* icou
   fread(&signature, sizeof(u32), 1, file);
 
   fread(vcount, sizeof(u32), 1, file);
-  *vbuf = mallocate(*vcount * sizeof(Vertex), MEMORY_TAG_MODEL);
+  *vbuf = mg_malloc(*vcount * sizeof(Vertex), MEMORY_TAG_MODEL);
   if (*vbuf == NULL_PTR) {
     MERROR_CORE("Failed to allocate vertex buffer for: %s", path);
     return FALSE;
@@ -36,7 +36,7 @@ b8 mg3d_load(const char* path, Vertex** vbuf, u32* vcount, u32** ibuf, u32* icou
   fread(*vbuf, sizeof(Vertex), *vcount, file);
   
   fread(icount, sizeof(u32), 1, file);
-  *ibuf = mallocate(*icount * sizeof(u32), MEMORY_TAG_MODEL);
+  *ibuf = mg_malloc(*icount * sizeof(u32), MEMORY_TAG_MODEL);
   if (*ibuf == NULL_PTR) {
     MERROR_CORE("Failed to allocate index buffer for: %s", path);
     return FALSE;

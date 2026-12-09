@@ -214,7 +214,7 @@ CCamera* entity_get_camera(Entity* p_entity) {
 }
 
 String entity_as_string(Handle32 h_entity) {
-  String buffer = create_string("ENTITY: ");
+  String buffer = string_create("ENTITY: ");
 
   return NULL_PTR;
 }

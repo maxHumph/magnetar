@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include "mmemory.h"
+#include "mg_memory.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -49,9 +49,9 @@ b8 initialize_memory() {
 
 void shutdown_memory() {}
 
-MGAPI void* mallocate(u64 size, MemoryTag memory_tag) {
+MGAPI void* mg_malloc(u64 size, MemoryTag memory_tag) {
   if (memory_tag == MEMORY_TAG_UNKNOWN) {
-    MWARN_CORE("mallocate call with MEMORY_TAG_UNKNOWN");
+    MWARN_CORE("mg_malloc call with MEMORY_TAG_UNKNOWN");
   }
   s_stats.total_allocated += size;
   s_stats.tagged_allocations[memory_tag] += size;
@@ -61,9 +61,9 @@ MGAPI void* mallocate(u64 size, MemoryTag memory_tag) {
   return block;
 }
 
-MGAPI void mfree(void* block, u64 size, MemoryTag memory_tag) {
+MGAPI void mg_free(void* block, u64 size, MemoryTag memory_tag) {
   if (memory_tag == MEMORY_TAG_UNKNOWN) {
-    MWARN_CORE("mallocate call with MEMORY_TAG_UNKNOWN");
+    MWARN_CORE("mg_malloc call with MEMORY_TAG_UNKNOWN");
   }
 
   s_stats.total_allocated -= size;
@@ -74,11 +74,11 @@ MGAPI void mfree(void* block, u64 size, MemoryTag memory_tag) {
 
 MGAPI void* mzero_memory(void* block, u64 size) { return platform_mem_zero(block, size); }
 
-MGAPI void* mcopy_memory(void* out, const void* src, u64 size) {
+MGAPI void* mg_memcpy(void* out, const void* src, u64 size) {
   return platform_mem_cpy(out, src, size);
 }
 
-MGAPI void* mset_memory(void* block, i32 val, u64 size) {
+MGAPI void* mg_memset(void* block, i32 val, u64 size) {
   return platform_mem_set(block, val, size);
 }
 

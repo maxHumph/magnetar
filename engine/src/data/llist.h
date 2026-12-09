@@ -5,7 +5,7 @@
 #pragma once
 
 #include "define.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 typedef struct LLNode {
   struct LLNode* prev;

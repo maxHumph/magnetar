@@ -32,14 +32,14 @@ typedef const char* StringView;
  * @param cstr, A null terminated cstring to create the String from.
  * @return The newly created String
  */
-MGAPI String create_string(const char* cstr);
+MGAPI String string_create(const char* cstr);
 
 /**
  * @brief Frees up the memory used by a string.
  *
  * @param str, The String to destroy.
  */
-MGAPI void destroy_string(String str);
+MGAPI void string_destroy(String str);
 
 /**
  * @brief Allocates memory for a string of a specified length.

@@ -8,7 +8,7 @@
 #include <stdio.h>
 
 #include "core/log.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 // @TODO: Check the whole read was successful
 b8 vulkan_read_shader_binary(const char* path, u64* size, u8** out_bin) {
@@ -23,7 +23,7 @@ b8 vulkan_read_shader_binary(const char* path, u64* size, u8** out_bin) {
   fseek(file, 0, SEEK_END);
   file_size = ftell(file);
   fseek(file, 0, SEEK_SET);
-  *out_bin = mallocate(file_size, MEMORY_TAG_RENDERER);
+  *out_bin = mg_malloc(file_size, MEMORY_TAG_RENDERER);
   if (out_bin != NULL_PTR) {
     fread(*out_bin, sizeof(u8), file_size, file);
   } else {

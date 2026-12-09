@@ -2,7 +2,7 @@
 
 #include "data/darray.h"
 #include "core/log.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 #include <errno.h>
 #include <stdint.h>
@@ -66,7 +66,7 @@ static const TokenMap token_map[] = {
 };
 
 SceneIdentifiers* create_scene_identifiers() {
-  SceneIdentifiers* ids = mallocate(sizeof(SceneIdentifiers),
+  SceneIdentifiers* ids = mg_malloc(sizeof(SceneIdentifiers),
 				    MEMORY_TAG_SCENE);
   ids->entities = darray_create(String);
   ids->meshes = darray_create(String);
@@ -78,13 +78,13 @@ void destroy_scene_identifiers(SceneIdentifiers* ids) {
   darray_destroy(ids->entities);
   darray_destroy(ids->meshes);
   darray_destroy(ids->textures);
-  mfree(ids, sizeof(SceneIdentifiers), MEMORY_TAG_SCENE);
+  mg_free(ids, sizeof(SceneIdentifiers), MEMORY_TAG_SCENE);
 }
 
 SceneParser* create_scene_parser(SceneData* data,
 				 SceneIdentifiers* ids) {
 
-  SceneParser* parser = mallocate(sizeof(SceneParser),
+  SceneParser* parser = mg_malloc(sizeof(SceneParser),
 				  MEMORY_TAG_SCENE);
   parser->index = 0;
   parser->data = data;
@@ -97,7 +97,7 @@ void destroy_scene_parser(SceneParser* parser) {
   parser->data = NULL_PTR;
   destroy_token_darray_vals(parser->tokens);
   darray_destroy(parser->tokens);
-  mfree(parser, sizeof(SceneParser), MEMORY_TAG_SCENE);
+  mg_free(parser, sizeof(SceneParser), MEMORY_TAG_SCENE);
 }
 
 void destroy_token_darray_vals(Token* tokens) {
@@ -105,19 +105,19 @@ void destroy_token_darray_vals(Token* tokens) {
     switch (tokens[i].type) {
 
     case TOKEN_IDENTIFIER:
-      destroy_string((String)(tokens[i].val));
+      string_destroy((String)(tokens[i].val));
       break;
 
     case TOKEN_STRING_LIT:
-      destroy_string((String)(tokens[i].val));
+      string_destroy((String)(tokens[i].val));
       break;
 
     case TOKEN_INT_LIT:
-      mfree(tokens[i].val, sizeof(i64), MEMORY_TAG_SCENE);
+      mg_free(tokens[i].val, sizeof(i64), MEMORY_TAG_SCENE);
       break;
 
     case TOKEN_FLOAT_LIT:
-      mfree(tokens[i].val, sizeof(f64), MEMORY_TAG_SCENE);
+      mg_free(tokens[i].val, sizeof(f64), MEMORY_TAG_SCENE);
       break;
 
     default:
@@ -167,7 +167,7 @@ b8 scene_open_from_text(SceneData* data, SceneIdentifiers* ids,
 
   print_token_darray(parser->tokens);
 
-  destroy_string(file_string);
+  string_destroy(file_string);
 
   if (!scene_parse_tokens(parser)) {
     MERROR_CORE("Failed to parse tokens");
@@ -286,11 +286,11 @@ b8 scene_tokenize_text_file(SceneParser* parser,
 
       // @TODO: Free mem
       /*
-	char* val = mallocate(sizeof(char) * j, MEMORY_TAG_STRING); 
-	mcopy_memory(val, buffer, sizeof(char) * j);
+	char* val = mg_malloc(sizeof(char) * j, MEMORY_TAG_STRING); 
+	mg_memcpy(val, buffer, sizeof(char) * j);
       */
 
-      String val = create_string(buffer);
+      String val = string_create(buffer);
 
       Token token = {
         .type = TOKEN_STRING_LIT,
@@ -322,8 +322,8 @@ b8 scene_tokenize_text_file(SceneParser* parser,
       if (is_int) {
         char* endptr;
         i64 num = strtol(buffer, &endptr, 10);
-        i64* val = mallocate(sizeof(i64), MEMORY_TAG_SCENE); // @TODO: Free mem
-        mcopy_memory(val, &num, sizeof(i64));
+        i64* val = mg_malloc(sizeof(i64), MEMORY_TAG_SCENE); // @TODO: Free mem
+        mg_memcpy(val, &num, sizeof(i64));
 
         if (*endptr == '\0') {
           Token token = {
@@ -339,8 +339,8 @@ b8 scene_tokenize_text_file(SceneParser* parser,
       } else {
         char* endptr;
         f64 num = strtod(buffer, &endptr);
-        f64* val = mallocate(sizeof(f64), MEMORY_TAG_SCENE); // @TODO: Free mem
-        mcopy_memory(val, &num, sizeof(f64));
+        f64* val = mg_malloc(sizeof(f64), MEMORY_TAG_SCENE); // @TODO: Free mem
+        mg_memcpy(val, &num, sizeof(f64));
 	
         if (*endptr == '\0') {
           Token token = {
@@ -384,7 +384,7 @@ b8 scene_generate_token(SceneParser* parser, char* string) {
 
   if (isalpha(string[0])) {
 
-    String val = create_string(string);
+    String val = string_create(string);
 
     Token token = {
       .type = TOKEN_IDENTIFIER,
@@ -475,7 +475,7 @@ b8 scene_parse_mesh_asset(SceneParser* parser) {
   String name;
   
   if (parser->tokens[parser->index].type == TOKEN_IDENTIFIER) {
-    name = create_string((String)parser->tokens[parser->index].val);
+    name = string_create((String)parser->tokens[parser->index].val);
     parser->index++;
   } else {
     MERROR_CORE("Mesh Asset needs an identifier");
@@ -499,7 +499,7 @@ b8 scene_parse_mesh_asset(SceneParser* parser) {
           parser->index++;
           if (parser->tokens[parser->index].type == TOKEN_STRING_LIT) {
             mesh.model_path =
-	      create_string((String)
+	      string_create((String)
 			    (parser->tokens[parser->index].val));
             parser->index++;
             if (parser->tokens[parser->index].type ==
@@ -539,7 +539,7 @@ b8 scene_parse_mesh_asset(SceneParser* parser) {
 
   darray_push(parser->data->mesh_assets, mesh);
 
-  darray_push(parser->ids->meshes, create_string(name));
+  darray_push(parser->ids->meshes, string_create(name));
   
   return TRUE;
 }
@@ -551,7 +551,7 @@ b8 scene_parse_texture_asset(SceneParser* parser) {
   String name;
 
   if (parser->tokens[parser->index].type == TOKEN_IDENTIFIER) {
-    name = create_string((String)parser->tokens[parser->index].val);
+    name = string_create((String)parser->tokens[parser->index].val);
     parser->index++;
   } else {
     MERROR_CORE("Texture Asset needs an identifier");
@@ -575,7 +575,7 @@ b8 scene_parse_texture_asset(SceneParser* parser) {
           parser->index++;
           if (parser->tokens[parser->index].type == TOKEN_STRING_LIT) {
             texture.image_path =
-	      create_string((String)
+	      string_create((String)
 			    (parser->tokens[parser->index].val));
             parser->index++;
             if (parser->tokens[parser->index].type ==
@@ -613,7 +613,7 @@ b8 scene_parse_texture_asset(SceneParser* parser) {
 
   darray_push(parser->data->texture_assets, texture);
 
-  darray_push(parser->ids->textures, create_string(name));
+  darray_push(parser->ids->textures, string_create(name));
 
 
   return TRUE;
@@ -627,7 +627,7 @@ b8 scene_parse_entity(SceneParser* parser) {
   String name;
 
   if (parser->tokens[parser->index].type == TOKEN_IDENTIFIER) {
-    name = create_string((String)parser->tokens[parser->index].val);
+    name = string_create((String)parser->tokens[parser->index].val);
     parser->index++;
   } else {
     MERROR_CORE("Entity declaration needs an identifier");
@@ -750,7 +750,7 @@ b8 scene_parse_entity(SceneParser* parser) {
   }
 
   darray_push(parser->data->entities, entity);
-  darray_push(parser->ids->entities, create_string(name)); 
+  darray_push(parser->ids->entities, string_create(name)); 
 
   return TRUE;
 }

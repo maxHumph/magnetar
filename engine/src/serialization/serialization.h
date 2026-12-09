@@ -4,7 +4,4 @@
 
 #pragma once
 
-typedef struct SBuffer {
-  u64 size;
-  void* data;
-} SBuffer;
+typedef u8* SBuffer;

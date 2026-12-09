@@ -6,23 +6,27 @@
 
 #pragma once
 
+#include <stddef.h>
+#include <stdint.h>
+#include <float.h>
+
 // Basic types
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef unsigned long long u64;
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
 
-typedef signed char i8;
-typedef signed short i16;
-typedef signed int i32;
-typedef signed long long i64;
+typedef int8_t i8;
+typedef int16_t i16;
+typedef int32_t i32;
+typedef int64_t i64;
 
 typedef float f32;
 typedef double f64;
 
-typedef char b8;
-typedef int b32;
+typedef u8 b8;
+typedef u32 b32;
 
 typedef u8  Mask8;
 typedef u16 Mask16;
@@ -40,14 +44,23 @@ typedef u64 Handle64;
 #define TRUE 1
 #define FALSE 0
 
-#define ZERO 0
-#define ONE 1
 #define NULL_PTR (void*)0
 
-#define U8_MAX 255
-#define U16_MAX 65535
-#define U32_MAX 4294967295
-#define U64_MAX 18446744073709551615ULL
+/*
+  #define U8_MAX 255
+  #define U16_MAX 65535
+  #define U32_MAX 4294967295
+  #define U64_MAX 18446744073709551615ULL
+*/
+
+#define U8_MAX UINT8_MAX
+#define I8_MAX INT8_MAX
+#define U16_MAX UINT16_MAX
+#define I16_MAX INT16_MAX
+#define U32_MAX UINT32_MAX
+#define I32_MAX INT32_MAX
+#define U64_MAX UINT64_MAX
+#define I64_MAX INT64_MAX
 
 #define NULL_MASK_8  (u8)0x00
 #define NULL_MASK_16 (short)0x0000
@@ -85,6 +98,12 @@ STATIC_ASSERT(sizeof(f64) == 8, "Expected f64 = 8 bytes.");
 
 STATIC_ASSERT(sizeof(b8) == 1, "Expected b8 = 1 byte.");
 STATIC_ASSERT(sizeof(b32) == 4, "Expected b32 = 4 bytes.");
+
+STATIC_ASSERT(sizeof(f32) == sizeof(u32), "Expected 32-bit float.");
+STATIC_ASSERT(sizeof(f64) == sizeof(u64), "Expected 64-bit float.");
+STATIC_ASSERT(FLT_RADIX == 2, "Expected binary floating point.");
+STATIC_ASSERT(FLT_MANT_DIG == 24, "Expected binary32 precision.");
+STATIC_ASSERT(DBL_MANT_DIG == 53, "Expected binary64 precision.");
 
 // Platform detection
 

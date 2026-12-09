@@ -1,7 +1,7 @@
 #include "renderer/renderer_frontend.h"
 
 #include "core/log.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "define.h"
 #include "game_interface.h"
 #include "renderer/renderer_backend.h"
@@ -10,7 +10,7 @@ static RendererBackend* renderer_backend = NULL_PTR;
 
 b8 renderer_init(Game* game_instance, PlatformState* platform_state) {
   renderer_backend =
-    mallocate(sizeof(RendererBackend), MEMORY_TAG_RENDERER);
+    mg_malloc(sizeof(RendererBackend), MEMORY_TAG_RENDERER);
 
   if (!renderer_backend_create(game_instance->application_info.
 			       renderer_api,
@@ -40,7 +40,7 @@ b8 renderer_init(Game* game_instance, PlatformState* platform_state) {
 
 void renderer_shutdown() {
   renderer_backend_destroy(renderer_backend);
-  mfree(renderer_backend, sizeof(RendererBackend), MEMORY_TAG_RENDERER);
+  mg_free(renderer_backend, sizeof(RendererBackend), MEMORY_TAG_RENDERER);
 }
 
 b8 renderer_load_scene() {

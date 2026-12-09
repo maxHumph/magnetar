@@ -6,7 +6,7 @@
 #include "input.h"
 
 #include "core/events.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "maths/vector.h"
 
 typedef struct KeyboardState {
@@ -44,9 +44,9 @@ void input_update(f64 delta_time) {
     return;
   }
 
-  mcopy_memory(&s_input_state.keyboard_state_prev, &s_input_state.keyboard_state_prev,
+  mg_memcpy(&s_input_state.keyboard_state_prev, &s_input_state.keyboard_state_prev,
                sizeof(KeyboardState));
-  mcopy_memory(&s_input_state.mouse_state_prev, &s_input_state.mouse_state_prev,
+  mg_memcpy(&s_input_state.mouse_state_prev, &s_input_state.mouse_state_prev,
                sizeof(MouseState));
 }
 

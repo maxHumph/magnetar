@@ -5,7 +5,7 @@
 
 #include "vulkan_device.h"
 
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "vulkan_wsi.h"
 
 #include <vulkan/vk_enum_string_helper.h>
@@ -26,7 +26,7 @@ b8 vulkan_select_physical_device(VulkanContext* context) {
 
   // Get list of physical devices
   VkPhysicalDevice* physical_devices =
-    mallocate(physical_device_count * sizeof(VkPhysicalDevice), MEMORY_TAG_RENDERER);
+    mg_malloc(physical_device_count * sizeof(VkPhysicalDevice), MEMORY_TAG_RENDERER);
 
   enumerate_physical_devices_result =
     vkEnumeratePhysicalDevices(context->instance, &physical_device_count, physical_devices);
@@ -60,7 +60,7 @@ b8 vulkan_select_physical_device(VulkanContext* context) {
 
   vkGetPhysicalDeviceProperties(context->physical_device, &context->physical_device_properties);
 
-  mfree(physical_devices, physical_device_count * sizeof(VkPhysicalDevice), MEMORY_TAG_RENDERER);
+  mg_free(physical_devices, physical_device_count * sizeof(VkPhysicalDevice), MEMORY_TAG_RENDERER);
   return TRUE;
 }
 

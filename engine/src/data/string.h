@@ -10,6 +10,6 @@
 
 typedef char* String;
 
-eGAPI String create_string(char* str_in);
+eGAPI String string_create(char* str_in);
 
-MGAPI void destroy_string(String str);
+MGAPI void string_destroy(String str);

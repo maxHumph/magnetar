@@ -1,7 +1,7 @@
 #include "game.h"
 
 #include <core/log.h>
-#include <core/mmemory.h>
+#include <core/mg_memory.h>
 #include <core/input.h>
 #include <ecs/ecs.h>
 #include <ecs/scene/scene_loader.h>

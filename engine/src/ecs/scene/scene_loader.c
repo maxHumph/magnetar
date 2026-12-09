@@ -1,7 +1,7 @@
 #include "scene_loader.h"
 
 #include "define.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 #include "ecs/scene/scene_compiler.h"
 #include "renderer/renderer_frontend.h"
 #include "scene_parser.h"
@@ -130,7 +130,7 @@ b8 scene_data_clean(SceneData* data) {
   if (data->mesh_assets) {
     for (u32 i = 0; i < darray_get_length(data->mesh_assets); i++) {
       if (data->mesh_assets[i].model_path) {
-	destroy_string(data->mesh_assets[i].model_path);
+	string_destroy(data->mesh_assets[i].model_path);
       }
     }
     darray_destroy(data->mesh_assets);
@@ -140,7 +140,7 @@ b8 scene_data_clean(SceneData* data) {
   if (data->texture_assets) {
     for (u32 i = 0; i < darray_get_length(data->texture_assets); i++) {
       if (data->texture_assets[i].image_path) {
-	destroy_string(data->texture_assets[i].image_path);
+	string_destroy(data->texture_assets[i].image_path);
       }
     }
     darray_destroy(data->texture_assets);
@@ -178,11 +178,11 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   u64 offset = 0;
 
   scene_bin_header_t header;
-  mcopy_memory(&header, file_data + offset, sizeof(scene_bin_header_t));
+  mg_memcpy(&header, file_data + offset, sizeof(scene_bin_header_t));
   offset += sizeof(scene_bin_header_t);
 
-  sig = mallocate(SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
-  mcopy_memory(sig, header.signature, SCENE_BIN_SIG_SIZE + 1);
+  sig = mg_malloc(SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
+  mg_memcpy(sig, header.signature, SCENE_BIN_SIG_SIZE + 1);
   sig[SCENE_BIN_SIG_SIZE] = '\0';
   if (strcmp(sig, SCENE_BIN_SIG) != 0) {
     MERROR_CORE(".scenebin file has incorrect signature.");
@@ -315,8 +315,8 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
 
  cleanup:
   
-  if (file_data) mfree(file_data, data_size, MEMORY_TAG_SCENE);
-  if (sig) mfree(sig, SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
+  if (file_data) mg_free(file_data, data_size, MEMORY_TAG_SCENE);
+  if (sig) mg_free(sig, SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
 
   if (!result) {
     if (!scene_data_clean(scene_data)) {
@@ -411,7 +411,7 @@ static b8 scene_loader_get_file_data(StringView path, char** data, u64* size) {
 
   fseek(file, 0, SEEK_END);
   *size = ftell(file);
-  *data = mallocate(*size * sizeof(char), MEMORY_TAG_SCENE);
+  *data = mg_malloc(*size * sizeof(char), MEMORY_TAG_SCENE);
 
   fseek(file, 0, SEEK_SET);
   if (*data) {
@@ -436,7 +436,7 @@ static b8 scene_loader_helper_copy_sec(void* dest, void* src, u64* offset,
     return FALSE;
   }
 
-  mcopy_memory(dest, src + *offset, copy_size);
+  mg_memcpy(dest, src + *offset, copy_size);
   darray_set_length(dest, count);
   *offset += copy_size;
   return TRUE;

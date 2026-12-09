@@ -2,7 +2,7 @@
  * Copyright 2026 Max Humphreys
  * SPDX-License-Identifier: Apache-2.0
  *
- * @file mmemory.h
+ * @file mg_memory.h
  * @brief Handles memory allocation within the game engine.
  */
 
@@ -55,7 +55,7 @@ void shutdown_memory();
  * @param memory_tag The MemoryTag for the allocation to be associated with.
  * @return A pointer to the start of the allocated memory block.
  */
-MGAPI void* mallocate(u64 size, MemoryTag memory_tag);
+MGAPI void* mg_malloc(u64 size, MemoryTag memory_tag);
 
 /**
  * @brief Frees a block of memory.
@@ -63,7 +63,7 @@ MGAPI void* mallocate(u64 size, MemoryTag memory_tag);
  * @param size The size in bytes of the memory block.
  * @param memory_tag The MemoryTag that the block was associated with.
  */
-MGAPI void mfree(void* block, u64 size, MemoryTag memory_tag);
+MGAPI void mg_free(void* block, u64 size, MemoryTag memory_tag);
 
 /**
  * @brief Sets all values in a block of memory to 0.
@@ -80,7 +80,7 @@ MGAPI void* mzero_memory(void* block, u64 size);
  * @param size The size in bytes of the memory block.
  * @return A pointer to the start of the destination.
  */
-MGAPI void* mcopy_memory(void* out, const void* src, u64 size);
+MGAPI void* mg_memcpy(void* out, const void* src, u64 size);
 
 /**
  * @brief Sets all values in a block of memory to a specified value.
@@ -89,7 +89,7 @@ MGAPI void* mcopy_memory(void* out, const void* src, u64 size);
  * @param size The size in bytes of the memory block.
  * @return A pointer to the start of the memory block.
  */
-MGAPI void* mset_memory(void* block, i32 val, u64 size);
+MGAPI void* mg_memset(void* block, i32 val, u64 size);
 
 /**
  * @brief Gives statistics about the system memory usage.

@@ -4,7 +4,7 @@
 #include "ecs/scene/scene_parser.h"
 #include "ecs/scene/scene_loader.h"
 #include "data/darray.h"
-#include "core/mmemory.h"
+#include "core/mg_memory.h"
 
 #include <stdio.h>
 #include <stddef.h>
@@ -57,7 +57,7 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
     return FALSE;
   }
 
-  mfree(data, size, MEMORY_TAG_SCENE);
+  mg_free(data, size, MEMORY_TAG_SCENE);
 
   if (!scene_data_clean(scene_data)) {
     MERROR_CORE("Failed to clean scene data.");
@@ -80,7 +80,7 @@ b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
   // @TODO_MAYBE: Find a way to make this funciton less verbose.
   
   scene_bin_header_t header = {};
-  mcopy_memory(&header.signature, SCENE_BIN_SIG, SCENE_BIN_SIG_SIZE);
+  mg_memcpy(&header.signature, SCENE_BIN_SIG, SCENE_BIN_SIG_SIZE);
 
   String mesh_paths = NULL_PTR;
   String texture_paths = NULL_PTR;
@@ -95,7 +95,7 @@ b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
     return FALSE;
   }
 
-  *data = mallocate(*size, MEMORY_TAG_SCENE); // @TODO Free
+  *data = mg_malloc(*size, MEMORY_TAG_SCENE); // @TODO Free
 
   if (!scene_compiler_copy_data(scene_data, *data, &header)) {
     MERROR_CORE("Failed to copy data.");
@@ -175,61 +175,61 @@ b8 scene_compiler_copy_data(SceneData* scene_data, char* data, scene_bin_header_
   u32 offset = 0;
   u32 copy_size = 0;
 
-  mcopy_memory(data + offset, header, sizeof(scene_bin_header_t));
+  mg_memcpy(data + offset, header, sizeof(scene_bin_header_t));
   offset += sizeof(scene_bin_header_t);
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_ENTITY] * sizeof(Entity);
-  mcopy_memory(data + offset, scene_data->entities, copy_size);
+  mg_memcpy(data + offset, scene_data->entities, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_CODE] * sizeof(CCode);
-  mcopy_memory(data + offset, scene_data->codes, copy_size);
+  mg_memcpy(data + offset, scene_data->codes, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_MESH] * sizeof(CMesh);
-  mcopy_memory(data + offset, scene_data->meshes, copy_size);
+  mg_memcpy(data + offset, scene_data->meshes, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_MATERIAL] * sizeof(CMaterial);
-  mcopy_memory(data + offset, scene_data->materials, copy_size);
+  mg_memcpy(data + offset, scene_data->materials, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_TEXTURE] * sizeof(CCTexture);
-  mcopy_memory(data + offset, scene_data->textures, copy_size);
+  mg_memcpy(data + offset, scene_data->textures, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_CAMERA] * sizeof(CCamera);
-  mcopy_memory(data + offset, scene_data->cameras, copy_size);
+  mg_memcpy(data + offset, scene_data->cameras, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D] * sizeof(CBoxCollider3D);
-  mcopy_memory(data + offset, scene_data->box_colliders_3d, copy_size);
+  mg_memcpy(data + offset, scene_data->box_colliders_3d, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D] * sizeof(CBallCollider3D);
-  mcopy_memory(data + offset, scene_data->ball_colliders_3d, copy_size);
+  mg_memcpy(data + offset, scene_data->ball_colliders_3d, copy_size);
   offset += copy_size;
 
   // ASSETS
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_MESH_ASSET] * sizeof(AMesh);
-  mcopy_memory(data + offset, scene_data->mesh_assets, copy_size);
+  mg_memcpy(data + offset, scene_data->mesh_assets, copy_size);
   offset += copy_size;
 
   copy_size = header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] * sizeof(ATexture);
-  mcopy_memory(data + offset, scene_data->texture_assets, copy_size);
+  mg_memcpy(data + offset, scene_data->texture_assets, copy_size);
   offset += copy_size;
 
   for (u32 i = 0; i < darray_get_length(scene_data->mesh_assets); i++) {
     copy_size = string_get_raw_size(scene_data->mesh_assets[i].model_path);
-    mcopy_memory(data + offset, string_get_raw(scene_data->mesh_assets[i].model_path),
+    mg_memcpy(data + offset, string_get_raw(scene_data->mesh_assets[i].model_path),
 		 copy_size);
     offset += copy_size;
   }
 
   for (u32 i = 0; i < darray_get_length(scene_data->texture_assets); i++) {
     copy_size = string_get_raw_size(scene_data->texture_assets[i].image_path);
-    mcopy_memory(data + offset, string_get_raw(scene_data->texture_assets[i].image_path),
+    mg_memcpy(data + offset, string_get_raw(scene_data->texture_assets[i].image_path),
 		 copy_size);
     offset += copy_size;
   }

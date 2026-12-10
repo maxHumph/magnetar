@@ -2,6 +2,7 @@
 
 #include "core/mg_memory.h"
 #include "serialize_prim.h"
+#include "serialize_data.h"
 #include "serialize_maths.h"
 
  
@@ -39,11 +40,16 @@ void serialize_cballcollider3d(SerializationWriter* writer,
 }
 
 void serialize_amesh(SerializationWriter* writer, AMesh* obj) {
-  writer_string(writer, obj->model_path);
+  serialize_string(writer, obj->model_path);
 }
 
 void serialize_atexture(SerializationWriter* writer, ATexture* obj) {
-  writer_string(writer, obj->image_path);
+  serialize_string(writer, obj->image_path);
+}
+
+void serialize_scene_bin_header(SerializationWriter* writer,
+				scene_bin_header_t* obj) {
+  
 }
 
 void deserialize_entity(SerializationReader* reader, Entity* obj) {
@@ -80,9 +86,12 @@ void deserialize_cballcollider3d(SerializationReader* reader,
 }
 
 void deserialize_amesh(SerializationReader* reader, AMesh* obj) {
-  obj->model_path = reader_string(reader);
+  obj->model_path = deserialize_string(reader);
 }
 
 void deserialize_atexture(SerializationReader* reader, ATexture* obj) {
-  obj->image_path = reader_string(reader);
+  obj->image_path = deserialize_string(reader);
 }
+
+void deserialize_scene_bin_header(SerializationReader* reader,
+				  scene_bin_header_t* obj);

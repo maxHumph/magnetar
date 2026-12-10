@@ -21,6 +21,8 @@ MGAPI void serialize_i64(u8* buf, i64 val);
 MGAPI void serialize_f32(u8* buf, f32 val);
 MGAPI void serialize_f64(u8* buf, f64 val);
 
+MGAPI void serialize_char_buf(u8* buf, char* val, u64 length);
+
 MGAPI u16 deserialize_u16(const u8* buf);
 MGAPI i16 deserialize_i16(const u8* buf);
 MGAPI u32 deserialize_u32(const u8* buf);
@@ -30,6 +32,8 @@ MGAPI i64 deserialize_i64(const u8* buf);
 
 MGAPI f32 deserialize_f32(const u8* buf);
 MGAPI f64 deserialize_f64(const u8* buf);
+
+MGAPI void deserialize_char_buf(const u8* buf, char* val, u64 length);
 
 MGAPI void writer_u16(SerializationWriter* writer, u16 val);
 MGAPI void writer_i16(SerializationWriter* writer, i16 val);
@@ -41,7 +45,7 @@ MGAPI void writer_i64(SerializationWriter* writer, i64 val);
 MGAPI void writer_f32(SerializationWriter* writer, f32 val);
 MGAPI void writer_f64(SerializationWriter* writer, f64 val);
 
-MGAPI void writer_string(SerializationWriter* writer, String val);
+MGAPI void writer_char_buf(SerializationWriter* writer, char* val, u64 length);
 
 MGAPI u16 reader_u16(SerializationReader* reader);
 MGAPI i16 reader_i16(SerializationReader* reader);
@@ -53,4 +57,5 @@ MGAPI i64 reader_i64(SerializationReader* reader);
 MGAPI f32 reader_f32(SerializationReader* reader);
 MGAPI f64 reader_f64(SerializationReader* reader);
 
-MGAPI String reader_string(SerializationReader* reader);
+MGAPI void reader_char_buf(SerializationReader* reader, char* val, u64 length);
+

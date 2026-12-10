@@ -186,3 +186,4 @@ typedef struct SceneData {
   ATexture* texture_assets;
 
 } SceneData;
+

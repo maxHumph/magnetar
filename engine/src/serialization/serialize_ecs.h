@@ -7,6 +7,7 @@
 #include "define.h"
 #include "serialization/serialization.h"
 #include "ecs/ecs_types.h"
+#include "ecs/scene/scene_compiler_types.h"
 
 MGAPI void serialize_entity(SerializationWriter* writer, Entity* obj);
 MGAPI void serialize_ccode(SerializationWriter* writer, CCode* obj);
@@ -20,6 +21,9 @@ MGAPI void serialize_cballcollider3d(SerializationWriter* writer,
 MGAPI void serialize_amesh(SerializationWriter* writer, AMesh* obj);
 MGAPI void serialize_atexture(SerializationWriter* writer, ATexture* obj);
 
+MGAPI void serialize_scene_bin_header(SerializationWriter* writer,
+				      scene_bin_header_t* obj);
+
 MGAPI void deserialize_entity(SerializationReader* reader, Entity* obj);
 MGAPI void deserialize_ccode(SerializationReader* reader, CCode* obj);
 MGAPI void deserialize_cmesh(SerializationReader* reader, CMesh* obj);
@@ -32,3 +36,5 @@ MGAPI void deserialize_cballcollider3d(SerializationReader* reader,
 MGAPI void deserialize_amesh(SerializationReader* reader, AMesh* obj);
 MGAPI void deserialize_atexture(SerializationReader* reader, ATexture* obj);
 
+MGAPI void deserialize_scene_bin_header(SerializationReader* reader,
+					scene_bin_header_t* obj);

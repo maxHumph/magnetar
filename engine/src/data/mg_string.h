@@ -49,7 +49,6 @@ MGAPI void string_destroy(String str);
  */
 MGAPI String alloc_string(u64 length);
 
-
 /**
  * @brief Retrieves the length metadata from a String.
  *

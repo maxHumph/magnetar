@@ -8,7 +8,8 @@
 #pragma once
 
 #include "define.h"
-#include "serialization/serialization.h"
+#include "serialization.h"
+#include "data/mg_string.h"
 
 MGAPI void serialize_u16(u8* buf, u16 val);
 MGAPI void serialize_i16(u8* buf, i16 val);
@@ -40,6 +41,8 @@ MGAPI void writer_i64(SerializationWriter* writer, i64 val);
 MGAPI void writer_f32(SerializationWriter* writer, f32 val);
 MGAPI void writer_f64(SerializationWriter* writer, f64 val);
 
+MGAPI void writer_string(SerializationWriter* writer, String val);
+
 MGAPI u16 reader_u16(SerializationReader* reader);
 MGAPI i16 reader_i16(SerializationReader* reader);
 MGAPI u32 reader_u32(SerializationReader* reader);
@@ -49,3 +52,5 @@ MGAPI i64 reader_i64(SerializationReader* reader);
 
 MGAPI f32 reader_f32(SerializationReader* reader);
 MGAPI f64 reader_f64(SerializationReader* reader);
+
+MGAPI String reader_string(SerializationReader* reader);

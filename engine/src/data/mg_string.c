@@ -13,7 +13,7 @@ String string_create(const char* str_in) {
 
   String str = head + sizeof(u64);
   mg_memcpy(str, str_in, (length + 1) * sizeof(char));
-  str[length + 1] = '\n';
+  str[length] = '\0';
 
   return str;
 }

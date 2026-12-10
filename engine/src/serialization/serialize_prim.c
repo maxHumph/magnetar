@@ -165,15 +165,76 @@ void writer_f64(SerializationWriter* writer, f64 val) {
   writer->offset += 8;
 }
 
+void writer_string(SerializationWriter* writer, String val) {
+  u64 length = string_get_length(val);
+  writer_u64(writer, length);
+  if (!writer_check_capacity(writer, length)) return;
+  mg_memcpy(writer->buf + writer->offset, val, length);
+  writer->offset += length;
+}
+
 u16 reader_u16(SerializationReader* reader) {
+  reader_check_capacity(reader, 2);
+  u16 val = deserialize_u16(reader->buf + reader->offset);
+  reader->offset += 2;
+  return val;
+}
+
+i16 reader_i16(SerializationReader* reader) {
+  reader_check_capacity(reader, 2);
+  i16 val = deserialize_i16(reader->buf + reader->offset);
+  reader->offset += 2;
+  return val;
+}
+
+u32 reader_u32(SerializationReader* reader) {
+  reader_check_capacity(reader, 4);
+  u32 val = deserialize_u32(reader->buf + reader->offset);
+  reader->offset += 4;
+  return val;
+}
+
+i32 reader_i32(SerializationReader* reader) {
+  reader_check_capacity(reader, 4);
+  i32 val = deserialize_i32(reader->buf + reader->offset);
+  reader->offset += 4;
+  return val;
+}
+
+u64 reader_u64(SerializationReader* reader) {
+  reader_check_capacity(reader, 8);
+  u64 val = deserialize_u64(reader->buf + reader->offset);
+  reader->offset += 8;
+  return val;
+}
+
+i64 reader_i64(SerializationReader* reader) {
+  reader_check_capacity(reader, 8);
+  i64 val = deserialize_i64(reader->buf + reader->offset);
+  reader->offset += 8;
+  return val;
+}
+
+f32 reader_f32(SerializationReader* reader) {
+  reader_check_capacity(reader, 4);
+  f32 val = deserialize_f32(reader->buf + reader->offset);
+  reader->offset += 4;
+  return val;
   
 }
 
-i16 reader_i16(SerializationReader* reader);
-u32 reader_u32(SerializationReader* reader);
-i32 reader_i32(SerializationReader* reader);
-u64 reader_u64(SerializationReader* reader);
-i64 reader_i64(SerializationReader* reader);
+f64 reader_f64(SerializationReader* reader) {
+  reader_check_capacity(reader, 8);
+  f64 val = deserialize_f64(reader->buf + reader->offset);
+  reader->offset += 8;
+  return val;
+}
 
-f32 reader_f32(SerializationReader* reader);
-f64 reader_f64(SerializationReader* reader);
+String reader_string(SerializationReader* reader) {
+  u64 length = reader_u64(reader);
+  reader_check_capacity(reader, length);
+  String str = alloc_string(length);
+  mg_memcpy(str, reader->buf + reader->offset, length);
+  reader->offset += length;
+  return str;
+}

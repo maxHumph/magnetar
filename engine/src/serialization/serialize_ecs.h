@@ -60,3 +60,6 @@ MGINLINE u64 serialized_size_amesh(const AMesh* obj) { return string_get_length(
 MGINLINE u64 serialized_size_atexture(const ATexture* obj) {
   return string_get_length(obj->image_path);
 }
+MGINLINE u64 serialized_size_scene_bin_header(void) {
+  return (sizeof(char) * SCENE_BIN_SIG_SIZE) + (sizeof(i32) * MAX_SCENE_OBJ_INDEX);
+}

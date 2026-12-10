@@ -5,6 +5,7 @@
 #include "ecs/scene/scene_loader.h"
 #include "data/darray.h"
 #include "core/mg_memory.h"
+#include "serialization/serialize_ecs.h"
 
 #include <stdio.h>
 #include <stddef.h>
@@ -34,15 +35,11 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
     snprintf(bin_path, PATH_MAX, "%s/scene/%s.scenebin",
 	     getcwd(NULL, 0), name);
 
-
-
   SceneIdentifiers* ids = create_scene_identifiers();
   if (!scene_open_from_text(scene_data, ids, text_path)) {
     MERROR_CORE("Failed to open: %s", text_path);
     return FALSE;
   }
-
-
 
   u32 size;
   char* data = NULL_PTR;
@@ -102,7 +99,6 @@ b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
     return FALSE;
   }
 
-
   return TRUE;
 }
 
@@ -137,12 +133,13 @@ b8 scene_compiler_generate_header(SceneData* scene_data,
   
   header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] =
     darray_get_length(scene_data->texture_assets);
-
   
   return TRUE;
 }
 
 b8 scene_compiler_calculate_size(SceneData* scene_data, u32* size, scene_bin_header_t* header) {
+
+  /* OLD
 
   u32 mesh_paths_length = 0;
   for (u32 i = 0; i < darray_get_length(scene_data->mesh_assets); i++) {
@@ -168,6 +165,26 @@ b8 scene_compiler_calculate_size(SceneData* scene_data, u32* size, scene_bin_hea
     (header->obj_counts[SCENE_OBJ_INDEX_MESH_ASSET] * sizeof(AMesh)) +
     (header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] * sizeof(ATexture)) +
     mesh_paths_length + texture_paths_length;
+
+  */
+
+  *size =
+    serialized_size_scene_bin_header() +
+    (serialized_size_entity() * header->obj_counts[SCENE_OBJ_INDEX_ENTITY]) +
+    (serialized_size_cmesh() * header->obj_counts[SCENE_OBJ_INDEX_MESH]) +
+    (serialized_size_cmaterial() * header->obj_counts[SCENE_OBJ_INDEX_MATERIAL]) +
+    (serialized_size_cctexture() * header->obj_counts[SCENE_OBJ_INDEX_TEXTURE]) +
+    (serialized_size_ccamera() * header->obj_counts[SCENE_OBJ_INDEX_CAMERA]) +
+    (serialized_size_cboxcollider3d() * header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D]) +
+    (serialized_size_cballcollider3d() * header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D]);
+
+  for (u64 i = 0; i < darray_get_length(scene_data->mesh_assets); i++) {
+    *size += serialized_size_amesh(&scene_data->mesh_assets[i]);
+  }
+
+  for (u64 i = 0; i < darray_get_length(scene_data->texture_assets); i++) {
+    *size += serialized_size_atexture(&scene_data->texture_assets[i]);
+  }
   
   return TRUE;
 }

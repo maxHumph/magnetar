@@ -1,3 +1,9 @@
+/**
+ * @file scene_compiler_types.h
+ */
+
+#pragma once
+
 #define SCENE_BIN_SIG_SIZE 4
 
 typedef enum SceneObjIndex {

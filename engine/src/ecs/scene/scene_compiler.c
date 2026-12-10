@@ -134,6 +134,7 @@ b8 scene_compiler_generate_header(SceneData* scene_data,
     darray_get_length(scene_data->ball_colliders_3d);
 
   header->obj_counts[SCENE_OBJ_INDEX_MESH_ASSET] = darray_get_length(scene_data->mesh_assets);
+  
   header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] =
     darray_get_length(scene_data->texture_assets);
 

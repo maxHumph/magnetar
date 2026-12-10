@@ -49,7 +49,10 @@ void serialize_atexture(SerializationWriter* writer, ATexture* obj) {
 
 void serialize_scene_bin_header(SerializationWriter* writer,
 				scene_bin_header_t* obj) {
-  
+  writer_char_buf(writer, obj->signature, SCENE_BIN_SIG_SIZE);
+  for (int i = 0; i < MAX_SCENE_OBJ_INDEX; i++) {
+    writer_i32(writer, obj->obj_counts[i]);
+  }
 }
 
 void deserialize_entity(SerializationReader* reader, Entity* obj) {
@@ -94,4 +97,10 @@ void deserialize_atexture(SerializationReader* reader, ATexture* obj) {
 }
 
 void deserialize_scene_bin_header(SerializationReader* reader,
-				  scene_bin_header_t* obj);
+				  scene_bin_header_t* obj) {
+  reader_char_buf(reader, obj->signature, SCENE_BIN_SIG_SIZE);
+  for (int i = 0; i < MAX_SCENE_OBJ_INDEX; i++) {
+    obj->obj_counts[i] = reader_i32(reader);
+  }
+}
+

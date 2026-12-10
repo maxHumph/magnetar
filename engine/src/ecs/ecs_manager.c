@@ -13,7 +13,7 @@
 #include "asset/mg3d.h"
 #include "renderer/renderer_frontend.h"
 #include "data/darray.h"
-#include "scene_text_loader.h"
+//#include "scene_text_loader.h"
 
 static SceneData scene_data = {};
 
@@ -108,6 +108,8 @@ b8 scene_unload(/* Scene* scene */) {
   return TRUE;
 };
 
+/*
+
 b8 scene_load_text(const char* path) {
 
   scene_data.entities = darray_create(Entity);
@@ -145,6 +147,8 @@ b8 scene_load_text(const char* path) {
 
   return TRUE;
 }
+
+*/
 
 SceneData* get_scene_data_ptr() {
   return &scene_data;

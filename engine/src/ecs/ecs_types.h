@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "data/mg_string.h"
 #include "maths/vector.h"
 #include "maths/transform.h"
 #include "renderer/renderer_types.h"
@@ -42,12 +43,8 @@ typedef struct EComponent EComponent;
  * @brief Contains handles to all of the entities in the scene
  */
 typedef struct Scene {
-
-  const char* name;
-
   u32 entity_count;
   Handle32* entity_handles;
-
 } Scene;
 
 
@@ -57,7 +54,6 @@ typedef struct Scene {
  * entity.
  */
 typedef struct Entity {
-  const char* name;
   Transform transform;
 
   Handle32 components[MAX_COMPONENT_INDEX];
@@ -71,7 +67,6 @@ typedef struct Entity {
  * Unimplemented
  */
 typedef struct CCode {
-  const char* name;
   Entity* entity;
 } CCode;
 
@@ -81,7 +76,6 @@ typedef struct CCode {
  * @brief Contains handles to mesh assets
  */
 typedef struct CMesh {
-  const char* name;
   Handle32 mesh_asset_handle;
 } CMesh;
 
@@ -92,7 +86,6 @@ typedef struct CMesh {
  * @see CMesh
  */
 typedef struct CMaterial {
-  const char* name;
   Handle32 texture_handle;
 } CMaterial;
 
@@ -101,27 +94,20 @@ typedef struct CMaterial {
  * @brief Contains handles to texture assets.
  */
 typedef struct CCTexture {
-  const char* name;
   Handle32 texture_asset_handle;
 } CCTexture;
 
 typedef struct CCamera {
-  const char* name;
-
   f32 fov;
   f32 near_plane;
   f32 far_plane;
 } CCamera;
 
 typedef struct CBoxCollider3D {
-  const char* name;
-
   Transform transform;
 } CBoxCollider3D;
 
 typedef struct CBallCollider3D {
-  const char* name;
-
   Transform transform;
 } CBallCollider3D;
 
@@ -130,9 +116,7 @@ typedef struct CBallCollider3D {
 // ================
 
 typedef struct AMesh {
-  const char* name;
-
-  const char* model_path;
+  StringView model_path;
 
   u32 vertex_count;
   Vertex* vertices;
@@ -142,9 +126,7 @@ typedef struct AMesh {
 } AMesh;
 
 typedef struct ATexture {
-  const char* name;
-
-  const char* image_path;
+  StringView image_path;
 
   u32 width;
   u32 height;

@@ -5,9 +5,12 @@
 #pragma once
 
 #include "define.h"
-#include "serialization/serialization.h"
+#include "serialization.h"
+#include "serialize_maths.h"
 #include "ecs/ecs_types.h"
 #include "ecs/scene/scene_compiler_types.h"
+
+/* ---- Serialize ---- */
 
 MGAPI void serialize_entity(SerializationWriter* writer, Entity* obj);
 MGAPI void serialize_ccode(SerializationWriter* writer, CCode* obj);
@@ -24,6 +27,8 @@ MGAPI void serialize_atexture(SerializationWriter* writer, ATexture* obj);
 MGAPI void serialize_scene_bin_header(SerializationWriter* writer,
 				      scene_bin_header_t* obj);
 
+/* ---- Deserialize ---- */
+
 MGAPI void deserialize_entity(SerializationReader* reader, Entity* obj);
 MGAPI void deserialize_ccode(SerializationReader* reader, CCode* obj);
 MGAPI void deserialize_cmesh(SerializationReader* reader, CMesh* obj);
@@ -38,3 +43,20 @@ MGAPI void deserialize_atexture(SerializationReader* reader, ATexture* obj);
 
 MGAPI void deserialize_scene_bin_header(SerializationReader* reader,
 					scene_bin_header_t* obj);
+
+/* ---- Sizes ---- */
+
+MGINLINE u64 serialized_size_entity(void) {
+  return serialized_size_transform() + (sizeof(Handle32) * MAX_COMPONENT_INDEX);
+}
+/* serialized_size_ccode() */
+MGINLINE u64 serialized_size_cmesh(void) { return sizeof(Handle32); }
+MGINLINE u64 serialized_size_cmaterial(void) { return sizeof(Handle32); }
+MGINLINE u64 serialized_size_cctexture(void) { return sizeof(Handle32); }
+MGINLINE u64 serialized_size_ccamera(void) { return 3 * sizeof(f32); }
+MGINLINE u64 serialized_size_cboxcollider3d(void) { return serialized_size_transform(); }
+MGINLINE u64 serialized_size_cballcollider3d(void) { return serialized_size_transform(); }
+MGINLINE u64 serialized_size_amesh(const AMesh* obj) { return string_get_length(obj->model_path); }
+MGINLINE u64 serialized_size_atexture(const ATexture* obj) {
+  return string_get_length(obj->image_path);
+}

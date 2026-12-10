@@ -164,7 +164,7 @@ STATIC_ASSERT(DBL_MANT_DIG == 53, "Expected binary64 precision.");
 
 // Inlining
 #ifdef _MSC_VER
-#define MGINLINE __forceinline
+#define MGINLINE static __forceinline
 #define MGNOINLINE __declspec(noinline)
 #else
 #define MGINLINE static inline

@@ -25,7 +25,7 @@
 #include "asset/mg3d.h"
 #include "data/darray.h"
 #include "default_scene.h"
-#include "ecs/scene_text_loader.h"
+//#include "ecs/scene_text_loader.h"
 #include "ecs/scene/scene_parser.h"
 #include "ecs/ecs.h"
 #include "ui/ui.h"

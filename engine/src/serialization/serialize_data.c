@@ -1,6 +1,6 @@
 #include "serialize_data.h"
 
-void serialize_string(SerializationWriter* writer, String val) {
+void serialize_string(SerializationWriter* writer, StringView val) {
   u64 length = string_get_length(val);
   writer_u64(writer, length);
   writer_char_buf(writer, val, length);

@@ -20,6 +20,6 @@ typedef enum SceneObjIndex {
 typedef struct scene_bin_header_t {
 
   char signature[SCENE_BIN_SIG_SIZE];
-  int32_t obj_counts[MAX_SCENE_OBJ_INDEX];
+  i32 obj_counts[MAX_SCENE_OBJ_INDEX];
     
 } scene_bin_header_t;

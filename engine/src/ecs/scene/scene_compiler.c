@@ -41,8 +41,8 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
     return FALSE;
   }
 
-  u32 size;
-  char* data = NULL_PTR;
+  u64 size;
+  u8* data = NULL_PTR;
 
   if (!scene_compiler_generate_data(scene_data, &data, &size)) {
     MERROR_CORE("Failed to generate scene data.");
@@ -72,7 +72,7 @@ b8 scene_compile(SceneData* scene_data, StringView name) {
   return TRUE;
 }
 
-b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
+b8 scene_compiler_generate_data(SceneData* scene_data, u8** data, u64* size) {
 
   // @TODO_MAYBE: Find a way to make this funciton less verbose.
   
@@ -94,10 +94,17 @@ b8 scene_compiler_generate_data(SceneData* scene_data, char** data, u32* size) {
 
   *data = mg_malloc(*size, MEMORY_TAG_SCENE); // @TODO Free
 
+  if(!scene_compiler_generate_buffer(scene_data, &header, *data, *size)) {
+    MERROR_CORE("Failed to generate buffer data");
+    return FALSE;
+  }
+
+  /*
   if (!scene_compiler_copy_data(scene_data, *data, &header)) {
     MERROR_CORE("Failed to copy data.");
     return FALSE;
   }
+  */
 
   return TRUE;
 }
@@ -137,7 +144,8 @@ b8 scene_compiler_generate_header(SceneData* scene_data,
   return TRUE;
 }
 
-b8 scene_compiler_calculate_size(SceneData* scene_data, u32* size, scene_bin_header_t* header) {
+b8 scene_compiler_calculate_size(SceneData* scene_data, u64* size,
+				 scene_bin_header_t* header) {
 
   /* OLD
 
@@ -189,73 +197,43 @@ b8 scene_compiler_calculate_size(SceneData* scene_data, u32* size, scene_bin_hea
   return TRUE;
 }
 
-b8 scene_compiler_copy_data(SceneData* scene_data, char* data, scene_bin_header_t* header) {
-  u32 offset = 0;
-  u32 copy_size = 0;
-
-  mg_memcpy(data + offset, header, sizeof(scene_bin_header_t));
-  offset += sizeof(scene_bin_header_t);
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_ENTITY] * sizeof(Entity);
-  mg_memcpy(data + offset, scene_data->entities, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_CODE] * sizeof(CCode);
-  mg_memcpy(data + offset, scene_data->codes, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_MESH] * sizeof(CMesh);
-  mg_memcpy(data + offset, scene_data->meshes, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_MATERIAL] * sizeof(CMaterial);
-  mg_memcpy(data + offset, scene_data->materials, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_TEXTURE] * sizeof(CCTexture);
-  mg_memcpy(data + offset, scene_data->textures, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_CAMERA] * sizeof(CCamera);
-  mg_memcpy(data + offset, scene_data->cameras, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D] * sizeof(CBoxCollider3D);
-  mg_memcpy(data + offset, scene_data->box_colliders_3d, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D] * sizeof(CBallCollider3D);
-  mg_memcpy(data + offset, scene_data->ball_colliders_3d, copy_size);
-  offset += copy_size;
-
-  // ASSETS
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_MESH_ASSET] * sizeof(AMesh);
-  mg_memcpy(data + offset, scene_data->mesh_assets, copy_size);
-  offset += copy_size;
-
-  copy_size = header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET] * sizeof(ATexture);
-  mg_memcpy(data + offset, scene_data->texture_assets, copy_size);
-  offset += copy_size;
-
-  for (u32 i = 0; i < darray_get_length(scene_data->mesh_assets); i++) {
-    copy_size = string_get_raw_size(scene_data->mesh_assets[i].model_path);
-    mg_memcpy(data + offset, string_get_raw(scene_data->mesh_assets[i].model_path),
-		 copy_size);
-    offset += copy_size;
+b8 scene_compiler_generate_buffer(SceneData* scene_data,
+				  scene_bin_header_t* header, u8* buf,
+				  size_t size) {
+  SerializationWriter writer;
+  serialization_writer_init(&writer, buf, size);
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_ENTITY]; i++) {
+    serialize_entity(&writer, &scene_data->entities[i]);
   }
-
-  for (u32 i = 0; i < darray_get_length(scene_data->texture_assets); i++) {
-    copy_size = string_get_raw_size(scene_data->texture_assets[i].image_path);
-    mg_memcpy(data + offset, string_get_raw(scene_data->texture_assets[i].image_path),
-		 copy_size);
-    offset += copy_size;
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_CODE]; i++) {
+    serialize_ccode(&writer, &scene_data->codes[i]);
   }
-
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_MESH]; i++) {
+    serialize_cmesh(&writer, &scene_data->meshes[i]);
+  }
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_MATERIAL]; i++) {
+    serialize_cmaterial(&writer, &scene_data->materials[i]);
+  }
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_TEXTURE]; i++) {
+    serialize_cctexture(&writer, &scene_data->textures[i]);
+  }
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D]; i++) {
+    serialize_cboxcollider3d(&writer, &scene_data->box_colliders_3d[i]);
+  }
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D]; i++) {
+    serialize_cballcollider3d(&writer, &scene_data->ball_colliders_3d[i]);
+  }
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_MESH_ASSET]; i++) {
+    serialize_amesh(&writer, &scene_data->mesh_assets[i]);
+  }
+  for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET]; i++) {
+    serialize_atexture(&writer, &scene_data->texture_assets[i]);
+  }
   return TRUE;
 }
 
-b8 scene_compiler_write_file(StringView path, char* data, u32 size) {
+
+b8 scene_compiler_write_file(StringView path, u8* data, u64 size) {
 
   FILE* file;
   file = fopen(path, "wb");

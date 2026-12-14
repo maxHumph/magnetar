@@ -20,7 +20,10 @@ typedef struct SerializationReader {
   b8 failed;
 } SerializationReader;
 
-MGAPI void serialization_writer_init(SerializationWriter* writer, u8* buf, size_t capacity);
-MGAPI void serialization_reader_init(SerializationReader* reader, const u8* buf, size_t capacity);
+MGAPI void serialization_writer_init(SerializationWriter* writer, u8* buf,
+				     size_t capacity);
+
+MGAPI void serialization_reader_init(SerializationReader* reader, const u8* buf,
+				     size_t capacity);
 
 

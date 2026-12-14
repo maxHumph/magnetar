@@ -9,6 +9,7 @@
 #include "asset/mg3d.h"
 #include "asset/texture.h"
 #include "ecs/ecs_manager.h"
+#include "serialization/serialize_ecs.h"
 
 #include <stdio.h>
 #include <stddef.h>
@@ -178,16 +179,19 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   u64 offset = 0;
 
   scene_bin_header_t header;
-  mg_memcpy(&header, file_data + offset, sizeof(scene_bin_header_t));
-  offset += sizeof(scene_bin_header_t);
+  
+  SerializationReader reader;
+  serialization_reader_init(&reader, file_data, data_size);
 
+  deserialize_scene_bin_header(&reader, &header);
   sig = mg_malloc(SCENE_BIN_SIG_SIZE + 1, MEMORY_TAG_STRING);
   mg_memcpy(sig, header.signature, SCENE_BIN_SIG_SIZE + 1);
   sig[SCENE_BIN_SIG_SIZE] = '\0';
   if (strcmp(sig, SCENE_BIN_SIG) != 0) {
-    MERROR_CORE(".scenebin file has incorrect signature.");
+    MERROR_CORE(".scenebin file has incorrect signature: %s", sig);
     goto cleanup;
   }
+
   
   // @TODO: Check for file signature.
 
@@ -225,6 +229,39 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
   scene_data->texture_assets =
     darray_create_reserved(ATexture,
 			   header.obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET]);
+
+
+
+
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_ENTITY]; i++) {
+    deserialize_entity(&reader, &scene_data->entities[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_CODE]; i++) {
+    deserialize_ccode(&reader, &scene_data->codes[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_MESH]; i++) {
+    deserialize_cmesh(&reader, &scene_data->meshes[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_MATERIAL]; i++) {
+    deserialize_cmaterial(&reader, &scene_data->materials[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_TEXTURE]; i++) {
+    deserialize_cctexture(&reader, &scene_data->textures[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_BOX_COLLIDER_3D]; i++) {
+    deserialize_cboxcollider3d(&reader, &scene_data->box_colliders_3d[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_BALL_COLLIDER_3D]; i++) {
+    deserialize_cballcollider3d(&reader, &scene_data->ball_colliders_3d[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_MESH_ASSET]; i++) {
+    deserialize_amesh(&reader, &scene_data->mesh_assets[i]);
+  }
+  for (u64 i = 0; i < header.obj_counts[SCENE_OBJ_INDEX_TEXTURE_ASSET]; i++) {
+    deserialize_atexture(&reader, &scene_data->texture_assets[i]);
+  }
+
+  /* ---- OLD ----
 
   MTRACE("mesh asset array ptr: %ull", scene_data->mesh_assets);
 
@@ -310,6 +347,10 @@ b8 scene_load_binary(SceneData* scene_data, StringView path) {
 
   //MTRACE_CORE("%s", file_data + offset);
 
+
+  result = TRUE;
+
+  */
 
   result = TRUE;
 

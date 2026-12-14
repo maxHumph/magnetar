@@ -202,6 +202,7 @@ b8 scene_compiler_generate_buffer(SceneData* scene_data,
 				  size_t size) {
   SerializationWriter writer;
   serialization_writer_init(&writer, buf, size);
+  serialize_scene_bin_header(&writer, header);
   for (u64 i = 0; i < header->obj_counts[SCENE_OBJ_INDEX_ENTITY]; i++) {
     serialize_entity(&writer, &scene_data->entities[i]);
   }
